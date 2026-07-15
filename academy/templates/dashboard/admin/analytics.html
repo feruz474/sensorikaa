@@ -1,0 +1,255 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Analytics — AI Academy{% endblock %}
+
+{% block breadcrumb_current %}Analytics{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='admin_analytics' %}
+
+<div class="analytics-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-subtitle">Platform metrics and trends</p>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_students }}</span>
+                <span class="stat-label">Students</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_teachers }}</span>
+                <span class="stat-label">Teachers</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_courses }}</span>
+                <span class="stat-label">Courses</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_enrollments }}</span>
+                <span class="stat-label">Enrollments</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">${{ total_revenue|floatformat:0 }}</span>
+                <span class="stat-label">Revenue</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="glass-card chart-card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-area"></i> Revenue Trend</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card chart-card">
+            <div class="card-header">
+                <h3><i class="fas fa-user-plus"></i> Registrations</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="registrationsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card chart-card full-width">
+        <div class="card-header">
+            <h3><i class="fas fa-bar-chart"></i> Enrollments by Course</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="enrollmentsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{{ payments_by_month|json_script:"paymentsData" }}
+{{ registrations_by_month|json_script:"registrationsData" }}
+{{ enrollments_by_course|json_script:"enrollmentsData" }}
+
+<style>
+.analytics-page { display: flex; flex-direction: column; gap: 20px; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.page-title { font-size: 1.5rem; font-weight: 700; }
+.page-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.stat-card {
+    background: var(--glass-bg); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border); border-radius: var(--radius);
+    padding: 20px; display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--glass-shadow);
+}
+.stat-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(99,102,241,0.1); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+}
+.stat-info { display: flex; flex-direction: column; }
+.stat-value { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+.stat-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+
+.chart-card { }
+.full-width { grid-column: 1 / -1; }
+
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-header h3 { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card-header h3 i { color: var(--accent); }
+
+.chart-container { position: relative; height: 280px; }
+.full-width .chart-container { height: 320px; }
+.chart-container canvas { width: 100% !important; height: 100% !important; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    function parseJson(id) {
+        const el = document.getElementById(id);
+        if (!el) return [];
+        try { return JSON.parse(el.textContent); } catch(e) { return []; }
+    }
+
+    const paymentsData = parseJson('paymentsData');
+    const registrationsData = parseJson('registrationsData');
+    const enrollmentsData = parseJson('enrollmentsData');
+
+    const isDark = document.body.classList.contains('dark-mode');
+    const textColor = isDark ? '#9ca0b8' : '#5a5f7a';
+    const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    function formatMonth(m) {
+        if (!m) return '';
+        const parts = m.split('-');
+        if (parts.length >= 2) {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const mi = parseInt(parts[1], 10) - 1;
+            return months[mi] || m;
+        }
+        return m;
+    }
+
+    // Revenue chart
+    if (document.getElementById('revenueChart') && paymentsData.length > 0) {
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: {
+                labels: paymentsData.map(d => formatMonth(d.month)),
+                datasets: [{
+                    label: 'Revenue',
+                    data: paymentsData.map(d => parseFloat(d.total) || 0),
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99,102,241,0.1)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#6366f1',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: {
+                        grid: { color: gridColor },
+                        ticks: { callback: v => '$' + v }
+                    }
+                }
+            }
+        });
+    }
+
+    // Registrations chart
+    if (document.getElementById('registrationsChart') && registrationsData.length > 0) {
+        new Chart(document.getElementById('registrationsChart'), {
+            type: 'bar',
+            data: {
+                labels: registrationsData.map(d => formatMonth(d.month)),
+                datasets: [{
+                    label: 'Registrations',
+                    data: registrationsData.map(d => d.total || 0),
+                    backgroundColor: 'rgba(99,102,241,0.6)',
+                    borderColor: '#6366f1',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // Enrollments by course chart
+    if (document.getElementById('enrollmentsChart') && enrollmentsData.length > 0) {
+        new Chart(document.getElementById('enrollmentsChart'), {
+            type: 'bar',
+            data: {
+                labels: enrollmentsData.map(d => d.course__title || 'Unknown'),
+                datasets: [{
+                    label: 'Enrollments',
+                    data: enrollmentsData.map(d => d.total || 0),
+                    backgroundColor: [
+                        'rgba(99,102,241,0.7)', 'rgba(245,158,11,0.7)',
+                        'rgba(34,197,94,0.7)', 'rgba(239,68,68,0.7)',
+                        'rgba(139,92,246,0.7)', 'rgba(6,182,212,0.7)',
+                        'rgba(251,146,60,0.7)', 'rgba(236,72,153,0.7)',
+                        'rgba(168,85,247,0.7)', 'rgba(34,211,238,0.7)'
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: gridColor }, beginAtZero: true },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+})();
+</script>
+
+{% endwith %}
+{% endblock %}

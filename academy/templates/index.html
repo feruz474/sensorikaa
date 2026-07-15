@@ -1,0 +1,841 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy — Sun'iy Intellekt Akademiyasi</title>
+    <meta name="description" content="Neyrotarmoqlar va Sun'iy Intellekt bo'yicha professional onlayn o'quv platformasi. O'zbekistonda birinchi va eng yirik AI akademiya.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#030014',
+                        accentPurp: '#452FF4',
+                        accentIndi: '#6D28D9',
+                        accentCyan: '#06B6D4',
+                        glassBg: 'rgba(255, 255, 255, 0.02)',
+                        glassBorder: 'rgba(255, 255, 255, 0.06)'
+                    },
+                    fontFamily: {
+                        heading: ['Outfit', 'sans-serif'],
+                        body: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+    <link rel="stylesheet" href="{% static 'css/aca_style.css' %}">
+</head>
+<body class="bg-darkBg text-slate-200 overflow-x-hidden font-body selection:bg-purple-600 selection:text-white">
+
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress"></div>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-circle mb-4"></div>
+        <span class="text-xs uppercase tracking-widest text-purple-400 font-heading">AI ACADEMY</span>
+    </div>
+
+    <!-- Background Glow Blobs -->
+    <div class="gradient-blob bg-purple-600 w-96 h-96 top-20 left-10"></div>
+    <div class="gradient-blob bg-cyan-600 w-[500px] h-[500px] top-[40%] right-[-100px]" style="animation-delay: -5s;"></div>
+    <div class="gradient-blob bg-indigo-600 w-[400px] h-[400px] bottom-20 left-[-150px]" style="animation-delay: -10s;"></div>
+
+    <!-- ===== HEADER / NAVBAR ===== -->
+    <header class="header fixed top-0 w-full z-50 transition-all duration-300 glass-panel border-b py-4">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#hero" class="flex items-center space-x-2">
+                <span class="text-2xl font-black font-heading tracking-wide bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent">AI</span>
+                <span class="text-lg font-bold text-white font-heading tracking-tight">ACADEMY</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden lg:flex items-stretch space-x-1 h-16">
+                <a href="#hero" class="flex items-center px-4 h-full text-sm font-medium hover:text-white transition-all cursor-pointer border-b-2 border-transparent hover:border-white">Bosh Sahifa</a>
+                
+                {% include 'includes/navbar_kurslar.html' %}
+                {% include 'includes/navbar_neyro.html' %}
+                {% include 'includes/navbar_kasblar.html' %}
+                {% include 'includes/navbar_bitiruvchi.html' %}
+                {% include 'includes/navbar_menyu.html' %}
+                {% include 'includes/navbar_filial.html' %}
+                
+            </nav>
+
+            <!-- Header Action buttons -->
+            <div class="hidden lg:flex items-center space-x-3">
+                <button id="searchOpen" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/5 transition-all text-slate-400 hover:text-white">
+                    <span class="material-symbols-outlined text-[22px]">search</span>
+                </button>
+                <button id="loginBtn" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-all">Kirish</button>
+                <button id="registerBtn" class="px-5 py-2.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-500 hover:to-indigo-500 transition-all shadow-lg hover:shadow-purple-500/20 btn-glow">Ro'yxatdan o'tish</button>
+            </div>
+
+            <!-- Hamburger Button -->
+            <button id="mobileMenuOpen" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/5 transition-all text-slate-200">
+                <span class="material-symbols-outlined text-[28px]">menu</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Side Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-y-0 right-0 z-50 w-80 max-w-full bg-[#07041a] border-l border-white/10 shadow-2xl p-6 transform translate-x-full transition-transform duration-300 ease-in-out hidden flex-col">
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-white/5">
+            <span class="text-xl font-bold text-white tracking-widest font-heading">MENU</span>
+            <button id="mobileMenuClose" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/5 transition-all text-slate-400">
+                <span class="material-symbols-outlined text-[24px]">close</span>
+            </button>
+        </div>
+        <div class="flex flex-col space-y-4">
+            <a href="#hero" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Bosh sahifa</a>
+            <a href="#about" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Biz haqimizda</a>
+            <a href="#courses" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Kurslarimiz</a>
+            <a href="#teachers" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Kurs Ustozlari</a>
+            <a href="#pricing" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Narxlar</a>
+            <a href="#faq" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Savol-javoblar</a>
+            <a href="#contact" class="text-lg font-medium text-slate-300 hover:text-white py-2 block border-b border-white/5">Biz bilan aloqa</a>
+        </div>
+        <div class="mt-auto space-y-4">
+            <button id="mobileLoginBtn" class="w-full py-3 rounded-lg border border-white/10 text-slate-300 font-semibold hover:bg-white/5 transition-all">Kirish</button>
+            <button id="mobileRegisterBtn" class="w-full py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold hover:from-purple-500 hover:to-indigo-500 transition-all shadow-lg shadow-purple-900/20">Ro'yxatdan o'tish</button>
+        </div>
+    </div>
+    <div id="mobileMenuBackdrop" class="fixed inset-0 z-40 bg-black/60 hidden transition-opacity duration-300"></div>
+
+    <!-- Search Modal -->
+    <div id="searchPopup" class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-6 hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-xl p-8 glass-panel border rounded-2xl shadow-2xl">
+            <button id="searchClose" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <span class="material-symbols-outlined text-[24px]">close</span>
+            </button>
+            <h3 class="text-lg font-bold text-white mb-4">Akademiyada Qidiruv</h3>
+            <form id="searchForm" class="flex gap-2">
+                <input type="text" placeholder="Kalit so'zni yozing..." class="flex-1 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-purple-500 transition-all">
+                <button type="submit" class="px-5 py-3 bg-purple-600 hover:bg-purple-500 rounded-lg text-white font-semibold flex items-center gap-1 transition-all">
+                    <span class="material-symbols-outlined text-[20px]">search</span> Qidiruv
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginPopup" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-md p-8 glass-panel border rounded-2xl shadow-2xl text-center">
+            <button id="loginClose" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <h3 class="text-2xl font-bold text-white mb-2 font-heading">Akademiyaga Kirish</h3>
+            <p class="text-sm text-slate-400 mb-6">Muvaffaqiyatli kelajakka yana bir qadam qo'ying</p>
+            <form id="loginForm" class="space-y-4">
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Telefon raqam yoki Email</label>
+                    <input type="text" id="loginUsername" required placeholder="+998901234567 yoki admin" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white outline-none focus:border-purple-500 transition-all text-sm">
+                </div>
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Parol</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white outline-none focus:border-purple-550 transition-all text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold transition-all">Tizimga kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerPopup" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-md p-8 glass-panel border rounded-2xl shadow-2xl text-center">
+            <button id="registerClose" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <h3 class="text-2xl font-bold text-white mb-2 font-heading">Kursga Yozilish</h3>
+            <p class="text-sm text-slate-400 mb-6 font-body">Darslarda qatnashish uchun ma'lumotlarni to'ldiring</p>
+            <form id="registerForm" class="space-y-4">
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">To'liq ismingiz</label>
+                    <input type="text" id="registerName" required placeholder="Ali Valiyev" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white outline-none focus:border-purple-500 transition-all text-sm">
+                </div>
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Telefon raqamingiz</label>
+                    <input type="tel" id="registerPhone" required placeholder="+998 (90) 123-45-67" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white outline-none focus:border-purple-500 transition-all text-sm">
+                </div>
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Parol yarating</label>
+                    <input type="password" id="registerPassword" required placeholder="••••••••" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white outline-none focus:border-purple-500 transition-all text-sm">
+                </div>
+                <div class="text-left">
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Tanlangan Kurs Turi</label>
+                    <select id="registerCourse" class="w-full px-4 py-3 rounded-lg bg-slate-900 border border-white/10 text-white outline-none focus:border-purple-500 transition-all text-sm">
+                        <option>Barcha Neyrotarmoqlar (Kombinatsiya)</option>
+                        <option>ChatGPT & Prompt Engineering</option>
+                        <option>Python AI & Machine Learning</option>
+                        <option>AI Tasvir va Video yaratish</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold transition-all shadow-lg">Ro'yxatdan o'tish</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ===== 1. HERO SECTION ===== -->
+    <section id="hero" class="relative pt-36 pb-24 md:pt-48 md:pb-36 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <!-- Text Content -->
+            <div class="lg:col-span-7 flex flex-col items-start reveal-init ready text-left">
+                <!-- Premium Badge -->
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full glass-panel border text-xs text-purple-400 font-semibold tracking-wider uppercase mb-6 shadow-2xl relative overflow-hidden">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>Sun'iy Intellekt Davriga Qadam Qo'ying</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black font-heading leading-tight tracking-tight text-white mb-6">
+                    <span class="block text-slate-400 text-2xl font-bold tracking-widest uppercase mb-1">AI Academy</span>
+                    Kelimadan Kodingga:<br>
+                    <span class="bg-gradient-to-r from-purple-500 via-indigo-400 to-cyan-300 bg-clip-text text-transparent text-glow-purple">Neyrotarmoqlar</span>
+                    Olamini Fath Eting
+                </h1>
+
+                <p class="text-lg text-slate-400 leading-relaxed max-w-xl mb-8 font-body">
+                    Sun'iy intellektdan unumli foydalanib, yangi kasb sirlarini, prompt injiniringni, matn, tasvir, video generatsiya qilish va frilanserlikda daromadingizni oshirishni o'rganing! Barcha darslar sodda, o'zbek tilida va amaliy darslar asosida o'rgatiladi.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+                    <a href="#courses" class="w-full sm:w-auto text-center px-8 py-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white font-bold rounded-xl shadow-xl hover:shadow-purple-600/30 transition-all tracking-wider btn-glow cursor-pointer">
+                        Kurslarni ko'rish
+                    </a>
+                    <button id="heroPlayBtn" class="flex items-center justify-center space-x-3 px-6 py-4 rounded-xl border border-white/10 hover:border-white/20 text-slate-100 hover:text-white transition group w-full sm:w-auto">
+                        <span class="w-8 h-8 rounded-full bg-cyan-600/20 group-hover:bg-cyan-550/40 flex items-center justify-center text-cyan-400 transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+                        </span>
+                        <span class="font-medium text-sm">Akademiya Tanishtiruvi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Art / Graphics -->
+            <div class="lg:col-span-5 reveal-init delay-200 ready relative flex justify-center">
+                <!-- Mesh Grid Background element -->
+                <div class="relative w-80 h-80 sm:w-96 sm:h-96 glass-panel border-4 border-indigo-900/30 rounded-[40px] flex items-center justify-center shadow-3xl overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-purple-900/25 to-cyan-900/10 opacity-70 group-hover:opacity-90 transition-all duration-300"></div>
+                    <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cyan-600/20 filter blur-3xl"></div>
+                    <!-- Animated brain brain icon -->
+                    <span class="material-symbols-outlined text-[150px] text-purple-400/20 shadow-purple-500/10 animate-pulse relative z-10 floating-element text-glow-purple">psychology</span>
+                    
+                    <!-- Decorative HUD details -->
+                    <div class="absolute top-6 left-6 text-xs text-cyan-500/50 font-mono tracking-widest">SYSTEM_INIT // RUNNING</div>
+                    <div class="absolute bottom-6 right-6 text-xs text-purple-500/50 font-mono">NEURAL_NET_V2</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 2. PARTNERS / COMPANIES ===== -->
+    <section class="border-y border-white/5 py-12 bg-white/[0.01] overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 mb-6 text-center">
+            <span class="text-xs font-semibold uppercase tracking-widest text-slate-500">Bitiruvchilarimiz Quyidagi Joylarda Faoliyat Yuritadilar</span>
+        </div>
+        <!-- Infinite Scrolling Marquee -->
+        <div class="marquee-container">
+            <div class="marquee-content flex items-center space-x-16">
+                <!-- Partner Icons / Text Logos -->
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-cyan-400">layers</span>
+                    <span class="font-bold font-heading text-lg">EPAM System</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-purple-400">widgets</span>
+                    <span class="font-bold font-heading text-lg">IT Park Uzbekistan</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-pink-400">polyline</span>
+                    <span class="font-bold font-heading text-lg">Toshkent Davlat Universiteti</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-blue-400">hub</span>
+                    <span class="font-bold font-heading text-lg">Super Dispatch</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-amber-400">database</span>
+                    <span class="font-bold font-heading text-lg">Click Bank</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-emerald-400">token</span>
+                    <span class="font-bold font-heading text-lg">Bezoar Media</span>
+                </div>
+                <!-- Duplicate for loop seamless transition -->
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-cyan-400">layers</span>
+                    <span class="font-bold font-heading text-lg">EPAM System</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-purple-400">widgets</span>
+                    <span class="font-bold font-heading text-lg">IT Park Uzbekistan</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-pink-400">polyline</span>
+                    <span class="font-bold font-heading text-lg">Toshkent Davlat Universiteti</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-blue-400">hub</span>
+                    <span class="font-bold font-heading text-lg">Super Dispatch</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-amber-400">database</span>
+                    <span class="font-bold font-heading text-lg">Click Bank</span>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-400 hover:text-white transition duration-300">
+                    <span class="material-symbols-outlined text-[28px] text-emerald-400">token</span>
+                    <span class="font-bold font-heading text-lg">Bezoar Media</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 3. WHY CHOOSE US / ABOUT ===== -->
+    <section id="about" class="py-24 max-w-7xl mx-auto px-6 relative">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal-init">
+            <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Nega Aynan <span class="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">AI Academy</span>?</h2>
+            <p class="text-slate-400">O'zbekistondagi eng ilg'or sun'iy intellekt ekotizimida sifatli tajriba va professional mentorlar boshchligida darslar.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+            <!-- Box 1 -->
+            <div class="glass-panel p-6 rounded-2xl glass-panel-hover border flex flex-col items-start reveal-init shadow-xl">
+                <div class="w-12 h-12 rounded-xl bg-purple-600/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-6">
+                    <span class="material-symbols-outlined">school</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Eng So'nggi Metodika</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Neyrotarmoqlarning yangi modellarini (GPT-4o, Claude 3.5, Midjourney v6) o'zbek tilida ham o'zlashtirasiz.
+                </p>
+            </div>
+            <!-- Box 2 -->
+            <div class="glass-panel p-6 rounded-2xl glass-panel-hover border flex flex-col items-start reveal-init delay-100 shadow-xl">
+                <div class="w-12 h-12 rounded-xl bg-cyan-600/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-6">
+                    <span class="material-symbols-outlined">diversity_3</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Kuchli Hamjamiyat</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Hamfikr va rivojlanayotgan 5,000+ kishilik professional yopiq jamoaga a'zo bo'lasiz.
+                </p>
+            </div>
+            <!-- Box 3 -->
+            <div class="glass-panel p-6 rounded-2xl glass-panel-hover border flex flex-col items-start reveal-init delay-200 shadow-xl">
+                <div class="w-12 h-12 rounded-xl bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-6">
+                    <span class="material-symbols-outlined">workspace_premium</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Rasmiy Sertifikat</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    O'quv rejasini yakunlab, portfolio va IT-Park hamda Sensorika tasdiqlagan sertifikatga ega bo'lasiz.
+                </p>
+            </div>
+            <!-- Box 4 -->
+            <div class="glass-panel p-6 rounded-2xl glass-panel-hover border flex flex-col items-start reveal-init delay-300 shadow-xl">
+                <div class="w-12 h-12 rounded-xl bg-teal-600/10 border border-teal-500/20 flex items-center justify-center text-teal-400 mb-6">
+                    <span class="material-symbols-outlined">work_history</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Karyera Markazi</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Eng iqtidorli talabalar mahalliy va xorijiy kompaniyalarga ishga tavsiya qilinadilar.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 4. POPULAR COURSES ===== -->
+    <section id="courses" class="py-24 bg-white/[0.01]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 reveal-init">
+                <div class="max-w-xl text-left border-l-4 border-purple-650 pl-4">
+                    <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Bizning Kurslar</h2>
+                    <p class="text-slate-400">Har bir kishi o'z darajasiga mos keladigan yo'nalishlarni topadi.</p>
+                </div>
+                <!-- Categories Selector Tabs -->
+                <div class="flex flex-wrap gap-2 mt-6 md:mt-0 font-medium text-sm">
+                    <button class="course-tab-btn active px-5 py-2.5 rounded-lg bg-purple-600 text-white transition-all shadow-md" data-category="all">Hammasi</button>
+                    <button class="course-tab-btn px-5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all" data-category="prompt">Prompt Injiniring</button>
+                    <button class="course-tab-btn px-5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all" data-category="dev">Dasturlash</button>
+                    <button class="course-tab-btn px-5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all" data-category="biz">AI Biznes</button>
+                </div>
+            </div>
+
+            <!-- Course Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="courseGrid">
+                <!-- Course Item 1 -->
+                <div class="course-card glass-panel rounded-2xl border overflow-hidden flex flex-col shadow-xl" data-cat="prompt">
+                    <div class="relative h-48 bg-gradient-to-tr from-purple-900 to-indigo-900 flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined text-[64px] text-purple-300/45 animate-pulse floating-element">draw</span>
+                        <div class="absolute bottom-4 left-4 bg-purple-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Boshlang'ich</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2 font-heading">Midjourney & Tasvirlar Generatsiyasi</h3>
+                        <p class="text-sm text-slate-450 leading-relaxed flex-1 mb-6">
+                            Neyrotarmoqlarda g'oyaviy san'at asarlarini, mock-up va dizaynlarni to'g'ri algoritmlar bilan chizish usullari.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                            <span class="text-purple-400 font-bold">300 000 UZS / oy</span>
+                            <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="px-4 py-2 bg-white/5 hover:bg-purple-600 hover:text-white rounded-lg text-xs font-semibold transition-all">Qabulga Yozilish</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Item 2 -->
+                <div class="course-card glass-panel rounded-2xl border overflow-hidden flex flex-col shadow-xl" data-cat="prompt">
+                    <div class="relative h-48 bg-gradient-to-tr from-cyan-900 to-blue-900 flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined text-[64px] text-cyan-300/45 animate-pulse">edit_note</span>
+                        <div class="absolute bottom-4 left-4 bg-cyan-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Mashhur</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2 font-heading">Veb-kontent va Matnli Generatsiyalar</h3>
+                        <p class="text-sm text-slate-450 leading-relaxed flex-1 mb-6">
+                            ChatGPT va Claude kabi chat-botlar uchun mukammal prompt yozish va matnli marketing ishlarini tezlatish.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                            <span class="text-cyan-400 font-bold">300 000 UZS / oy</span>
+                            <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="px-4 py-2 bg-white/5 hover:bg-cyan-600 hover:text-white rounded-lg text-xs font-semibold transition-all">Qabulga Yozilish</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Item 3 -->
+                <div class="course-card glass-panel rounded-2xl border overflow-hidden flex flex-col shadow-xl" data-cat="dev">
+                    <div class="relative h-48 bg-gradient-to-tr from-indigo-900 to-purple-900 flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined text-[64px] text-indigo-300/40 animate-pulse floating-element">terminal</span>
+                        <div class="absolute bottom-4 left-4 bg-indigo-650 text-white text-xs font-semibold px-2.5 py-1 rounded">Murakkab</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2 font-heading">AI Integratsiya va Botlar Yaratish</h3>
+                        <p class="text-sm text-slate-450 leading-relaxed flex-1 mb-6">
+                            Python tili va API bog'lamalar orqali o'zingizning korporativ sun'iy intellekt agentlaringizni yaratish texnikalari.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                            <span class="text-indigo-400 font-bold">450 000 UZS / oy</span>
+                            <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="px-4 py-2 bg-white/5 hover:bg-indigo-600 hover:text-white rounded-lg text-xs font-semibold transition-all">Qabulga Yozilish</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Item 4 -->
+                <div class="course-card glass-panel rounded-2xl border overflow-hidden flex flex-col shadow-xl" data-cat="dev">
+                    <div class="relative h-48 bg-gradient-to-tr from-teal-905 to-emerald-950 flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined text-[64px] text-teal-350/45 animate-pulse">code_blocks</span>
+                        <div class="absolute bottom-4 left-4 bg-teal-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Boshlang'ich</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2 font-heading">Dasturlash uchun Python va AI</h3>
+                        <p class="text-sm text-slate-450 leading-relaxed flex-1 mb-6">
+                            Noldan amaliy algoritmlar yozish, ma'lumotlar bilan ishlash va kelajak muhandisligi asoslari.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                            <span class="text-teal-400 font-bold">400 000 UZS / oy</span>
+                            <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="px-4 py-2 bg-white/5 hover:bg-teal-600 hover:text-white rounded-lg text-xs font-semibold transition-all">Qabulga Yozilish</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Item 5 -->
+                <div class="course-card glass-panel rounded-2xl border overflow-hidden flex flex-col shadow-xl" data-cat="biz">
+                    <div class="relative h-48 bg-gradient-to-tr from-rose-900 to-purple-955 flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined text-[64px] text-rose-350/45 animate-pulse floating-element">finance_mode</span>
+                        <div class="absolute bottom-4 left-4 bg-rose-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Tadbirkorlarga</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2 font-heading">AI yordamida Biznesni Avtomatlashtirish</h3>
+                        <p class="text-sm text-slate-450 leading-relaxed flex-1 mb-6">
+                            Xarajatlarni kamaytirish, ma'muriy boshqaruvni soddalashtirish, xodimlar integratsiyasida AIdan foydalanish.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                            <span class="text-rose-450 font-bold">900 000 UZS / oy</span>
+                            <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="px-4 py-2 bg-white/5 hover:bg-rose-600 hover:text-white rounded-lg text-xs font-semibold transition-all">Qabulga Yozilish</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 5. LEARNING PROCESS ===== -->
+    <section class="py-24 max-w-7xl mx-auto px-6 relative">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal-init">
+            <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">O'quv <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Jarayoni</span></h2>
+            <p class="text-slate-450">Boshlang'ich tanlovdan to professional sertifikatgacha sodda qadamlar.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10">
+            <!-- Step 1 -->
+            <div class="relative glass-panel p-8 rounded-2xl border flex flex-col items-center text-center reveal-init shadow-xl">
+                <span class="text-5xl font-black font-heading bg-gradient-to-br from-purple-500 to-indigo-500 bg-clip-text text-transparent mb-4">01</span>
+                <h4 class="text-lg font-bold text-white mb-2">Platformada Ro'yxat</h4>
+                <p class="text-xs text-slate-400 leading-relaxed font-body">Raqamingiz orqali shaxsiy kabinet oching va mos test darsini tanlang.</p>
+            </div>
+            <!-- Step 2 -->
+            <div class="relative glass-panel p-8 rounded-2xl border flex flex-col items-center text-center reveal-init delay-100 shadow-xl">
+                <span class="text-5xl font-black font-heading bg-gradient-to-br from-indigo-500 to-blue-500 bg-clip-text text-transparent mb-4">02</span>
+                <h4 class="text-lg font-bold text-white mb-2">Amaliy Videodarslar</h4>
+                <p class="text-xs text-slate-400 leading-relaxed font-body">Har bir darsni qulay vaqtda, yuqori sifatli HD formatda ko'ring.</p>
+            </div>
+            <!-- Step 3 -->
+            <div class="relative glass-panel p-8 rounded-2xl border flex flex-col items-center text-center reveal-init delay-200 shadow-xl">
+                <span class="text-5xl font-black font-heading bg-gradient-to-br from-blue-500 to-cyan-500 bg-clip-text text-transparent mb-4">03</span>
+                <h4 class="text-lg font-bold text-white mb-2">Uyga Vazifa</h4>
+                <p class="text-xs text-slate-400 leading-relaxed font-body">Mentorlar tekshiruvi ostida loyihalaringizni kodda yoki promptda sinab ko'ring.</p>
+            </div>
+            <!-- Step 4 -->
+            <div class="relative glass-panel p-8 rounded-2xl border flex flex-col items-center text-center reveal-init delay-300 shadow-xl">
+                <span class="text-5xl font-black font-heading bg-gradient-to-br from-cyan-500 to-teal-500 bg-clip-text text-transparent mb-4">04</span>
+                <h4 class="text-lg font-bold text-white mb-2">Sertifikat & Ish</h4>
+                <p class="text-xs text-slate-400 leading-relaxed font-body">Muvaffaqiyatli himoya bilan sertifikat oling va hamjamiyatda ishlang.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 6. TEACHERS ===== -->
+    <section id="teachers" class="py-24 bg-white/[0.01]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal-init">
+                <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Bizning Tajribali <span class="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Mentorlar</span></h2>
+                <p class="text-slate-400 tracking-wide font-body">O'zbekistonda ilk bor AI va Neyrotarmoqlar yo'nalishlarida dars berayotgan mutaxassislar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Teacher 1 -->
+                <div class="glass-panel border rounded-2xl overflow-hidden glass-panel-hover flex flex-col shadow-xl reveal-init">
+                    <div class="h-64 bg-slate-900 flex items-center justify-center relative overflow-hidden group">
+                        <span class="material-symbols-outlined text-[100px] text-slate-800 absolute z-0 font-body">person</span>
+                        <div class="relative z-10 text-white font-black text-4xl w-24 h-24 rounded-full bg-gradient-to-r from-purple-600 to-indigo-650 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">NA</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h4 class="text-lg font-bold text-white mb-1 font-heading">Norbek Arziyev</h4>
+                        <span class="text-xs text-purple-400 font-semibold tracking-wider uppercase">Bosh Direktor</span>
+                        <p class="text-xs text-slate-400 leading-relaxed mt-4 font-body">Sensorika o'quv markazi asoschisi, "Shuhrat" va "Mehr-saxovat" medallari sohibi.</p>
+                    </div>
+                </div>
+                <!-- Teacher 2 -->
+                <div class="glass-panel border rounded-2xl overflow-hidden glass-panel-hover flex flex-col shadow-xl reveal-init delay-100">
+                    <div class="h-64 bg-slate-900 flex items-center justify-center relative overflow-hidden group">
+                        <span class="material-symbols-outlined text-[100px] text-slate-800 absolute z-0 font-body">person</span>
+                        <div class="relative z-10 text-white font-black text-4xl w-24 h-24 rounded-full bg-gradient-to-r from-cyan-600 to-blue-655 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">BA</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h4 class="text-lg font-bold text-white mb-1 font-heading">Bekzod Alimov</h4>
+                        <span class="text-xs text-cyan-400 font-semibold tracking-wider uppercase">AI bo'yicha Direktor</span>
+                        <p class="text-xs text-slate-400 leading-relaxed mt-4 font-body">20 yillik tajribaga ega kiberxavfsizlik and sun'iy intellekt tahlilchisi.</p>
+                    </div>
+                </div>
+                <!-- Teacher 3 -->
+                <div class="glass-panel border rounded-2xl overflow-hidden glass-panel-hover flex flex-col shadow-xl reveal-init delay-200">
+                    <div class="h-64 bg-slate-900 flex items-center justify-center relative overflow-hidden group">
+                        <span class="material-symbols-outlined text-[100px] text-slate-800 absolute z-0 font-body">person</span>
+                        <div class="relative z-10 text-white font-black text-4xl w-24 h-24 rounded-full bg-gradient-to-r from-amber-600 to-orange-650 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">BH</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h4 class="text-lg font-bold text-white mb-1 font-heading">Bunyod Hayitov</h4>
+                        <span class="text-xs text-amber-500 font-semibold tracking-wider uppercase">AI Spiker</span>
+                        <p class="text-xs text-slate-400 leading-relaxed mt-4 font-body">Neyrotarmoqlar va uning amaliy metodikalari bo'yicha eng tajribali mentor.</p>
+                    </div>
+                </div>
+                <!-- Teacher 4 -->
+                <div class="glass-panel border rounded-2xl overflow-hidden glass-panel-hover flex flex-col shadow-xl reveal-init delay-300">
+                    <div class="h-64 bg-slate-900 flex items-center justify-center relative overflow-hidden group">
+                        <span class="material-symbols-outlined text-[100px] text-slate-800 absolute z-0 font-body">person</span>
+                        <div class="relative z-10 text-white font-black text-4xl w-24 h-24 rounded-full bg-gradient-to-r from-teal-600 to-emerald-650 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">OY</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h4 class="text-lg font-bold text-white mb-1 font-heading">Ozodbek Yusupov</h4>
+                        <span class="text-xs text-teal-400 font-semibold tracking-wider uppercase">AI Dasturchi</span>
+                        <p class="text-xs text-slate-400 leading-relaxed mt-4 font-body font-body font-body font-body">OpenAI api and Python dasturlash tillari bo'yicha Sensorikadagi yetakchi o'qituvchi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 7. STATISTICS COUNTER ===== -->
+    <section class="py-20 border-y border-white/5 bg-slate-950/60 relative">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
+            <div class="reveal-init">
+                <div class="text-4xl md:text-5xl font-black font-heading text-purple-400 mb-1">
+                    <span class="odometer" data-count="200">0</span><span>k</span>
+                </div>
+                <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold font-body">Loyihalar Soni</div>
+            </div>
+            <div class="reveal-init delay-100">
+                <div class="text-4xl md:text-5xl font-black font-heading text-cyan-400 mb-1">
+                    <span class="odometer" data-count="15">0</span><span>k+</span>
+                </div>
+                <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold font-body">Bitiruvchilar</div>
+            </div>
+            <div class="reveal-init delay-200">
+                <div class="text-4xl md:text-5xl font-black font-heading text-teal-400 mb-1">
+                    <span class="odometer" data-count="50">0</span><span>+</span>
+                </div>
+                <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold font-body">Ekspert Mentorlar</div>
+            </div>
+            <div class="reveal-init delay-300">
+                <div class="text-4xl md:text-5xl font-black font-heading text-rose-400 mb-1">
+                    <span class="odometer" data-count="12">0</span><span>+</span>
+                </div>
+                <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold font-body">Mukofot & Yutuqlar</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 8. STUDENT TESTIMONIALS ===== -->
+    <section class="py-24 max-w-7xl mx-auto px-6 overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div class="text-left reveal-init">
+                <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Talabalarimiz <span class="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Fikri</span></h2>
+                <p class="text-slate-400 font-body">Bizda tahsil olgan va hayotini o'zgartirgan talabalarning haqiqiy hikoyalari.</p>
+            </div>
+            <div class="flex space-x-2 mt-6 md:mt-0">
+                <button id="carouselPrev" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <button id="carouselNext" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="custom-carousel-track gap-6" id="carouselTrack">
+            <!-- Review 1 -->
+            <div class="custom-carousel-item">
+                <div class="glass-panel p-6 rounded-2xl border flex flex-col h-full shadow-lg">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center text-xs font-body font-body">SK</div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Sardor Karimjonov</h4>
+                            <span class="text-[10px] text-purple-400 font-body">SMM Mutaxassis</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed font-body">"AI Academy kurslaridan so'ng midjourney yordamida rasmlar chiza boshladim. Hozirda buyurtmalarni 3 barobar tezroq bajaryapman!"</p>
+                    <div class="flex text-amber-400 mt-4"><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span></div>
+                </div>
+            </div>
+            <!-- Review 2 -->
+            <div class="custom-carousel-item">
+                <div class="glass-panel p-6 rounded-2xl border flex flex-col h-full shadow-lg">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-cyan-600 text-white font-bold flex items-center justify-center text-xs font-body font-body">MM</div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Malika Mahmudova</h4>
+                            <span class="text-[10px] text-cyan-400 font-body font-body">Kopirayter</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed font-body">"ChatGPTda maqola va matnlar yozishni o'rgandim. Kontent sifatini yaxshilash va tez yozish bo'yicha mustahkam texnikalarni oldim. Rahmat Sensorikaga!"</p>
+                    <div class="flex text-amber-400 mt-4"><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span></div>
+                </div>
+            </div>
+            <!-- Review 3 -->
+            <div class="custom-carousel-item">
+                <div class="glass-panel p-6 rounded-2xl border flex flex-col h-full shadow-lg">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-indigo-650 text-white font-bold flex items-center justify-center text-xs font-body font-body font-body">AA</div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Abdumalik Abdullayev</h4>
+                            <span class="text-[10px] text-indigo-400 font-body font-body">Python Dasturchi</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed font-body font-body">"Dasturlashda AI API integratsiyasi bo'yicha o'rganib chiqdim. Botlarimizni sun'iy intellektga bog'lab, buyurtmachilarga katta qiymat yaratyapmiz."</p>
+                    <div class="flex text-amber-400 mt-4"><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star</span><span class="material-symbols-outlined text-[16px]">star_half</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 9. PRICING PLANS ===== -->
+    <section id="pricing" class="py-24 bg-white/[0.01]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal-init">
+                <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Qulay <span class="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">Tariflar</span></h2>
+                <p class="text-slate-400 font-body">O'zingizga ma'qul ta'lim yo'lini tanlang va to'lovni boshlang.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Plan 1 -->
+                <div class="glass-panel rounded-2xl border p-8 flex flex-col shadow-xl reveal-init">
+                    <h4 class="text-lg font-bold text-white mb-2">Bepul Kirish</h4>
+                    <div class="text-3xl font-black font-heading text-purple-400 mb-6">0 UZS <span class="text-xs text-slate-500 font-medium">/ 30 kun</span></div>
+                    <p class="text-xs text-slate-450 leading-relaxed mb-6 font-body">Sun'iy intellektdan unumli foydalanishga ilk qadamlar va video tanishtiruv darslari.</p>
+                    <ul class="space-y-3 test-xs text-slate-350 border-t border-white/5 pt-6 mb-8 flex-1 font-body">
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> Kirish modullari va tushunchalar</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> Standart video darslar</li>
+                        <li class="flex items-center gap-2 opacity-50"><span class="material-symbols-outlined text-slate-600 text-[18px]">cancel</span> Mentor ko'magi 24/7</li>
+                        <li class="flex items-center gap-2 opacity-50"><span class="material-symbols-outlined text-slate-600 text-[18px]">cancel</span> IT-Park Tasdiqlagan Sertifikat</li>
+                    </ul>
+                    <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="w-full py-3 rounded-lg border border-white/10 hover:bg-white/5 text-slate-200 font-bold transition-all mt-auto font-body">Sinab Ko'rish</button>
+                </div>
+
+                <!-- Plan 2 -->
+                <div class="glass-panel rounded-2xl border border-purple-500/30 p-8 flex flex-col shadow-2xl relative reveal-init delay-100">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-md">Ommabop</div>
+                    <h4 class="text-lg font-bold text-white mb-2">ChatGPT Mutaxassis</h4>
+                    <div class="text-3xl font-black font-heading text-purple-400 mb-6">300 000 UZS <span class="text-xs text-slate-550 font-medium">/ 30 kun</span></div>
+                    <p class="text-xs text-slate-450 leading-relaxed mb-6 font-body">Keng qamrovli yozuv ishlarini ChatGPT darsligi bilan avtomatlashtirish texnikasi.</p>
+                    <ul class="space-y-3 test-xs text-slate-350 border-t border-white/5 pt-6 mb-8 flex-1 font-body font-body">
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> Prompt-injiniring ensiklopediyasi</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> Maqolalar, blog va e-mail yozish</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> Rasmiy Sertifikat topshirish</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-400 text-[18px]">check_circle</span> 24/7 yordam & telegram guruh</li>
+                    </ul>
+                    <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="w-full py-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-md mt-auto font-body">To'lovga O'tish</button>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="glass-panel rounded-2xl border p-8 flex flex-col shadow-xl reveal-init delay-200">
+                    <h4 class="text-lg font-bold text-white mb-2">To'liq Neyrotarmoq</h4>
+                    <div class="text-3xl font-black font-heading text-cyan-400 mb-6">900 000 UZS <span class="text-xs text-slate-555 font-medium">/ 30 kun</span></div>
+                    <p class="text-xs text-slate-455 leading-relaxed mb-6 font-body font-body font-body font-body font-body font-body font-body font-body font-body">Barcha tasvir va video yaratuvchi sun'iy intellekt darslarini o'z ichiga oladi.</p>
+                    <ul class="space-y-3 test-xs text-slate-350 border-t border-white/5 pt-6 mb-8 flex-1 font-body">
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-400 text-[18px]">check_circle</span> Midjourney va Canva integratsiyasi</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-400 text-[18px]">check_circle</span> Yuqori sifatli AI video montajlar</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-400 text-[18px]">check_circle</span> Custom musiqa generatsiyasi</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-400 text-[18px]">check_circle</span> IT-Park Rasmiy Sertifikati</li>
+                    </ul>
+                    <button onclick="document.getElementById('registerPopup').classList.remove('hidden'); document.getElementById('registerPopup').classList.add('opacity-100');" class="w-full py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-650 hover:from-purple-500 text-white font-bold transition-all shadow-md mt-auto font-body">To'lovga O'tish</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 10. FAQ ===== -->
+    <section id="faq" class="py-24 max-w-4xl mx-auto px-6">
+        <div class="text-center mb-16 reveal-init border-l-4 border-cyan-400 pl-4">
+            <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-4">Savollar & <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Javoblar</span></h2>
+            <p class="text-slate-400 font-body">Ko'p beriladigan eng muhim savollarga tezkor javoblarimiz.</p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- FAQ 1 -->
+            <div class="faq-item glass-panel border rounded-xl overflow-hidden shadow-md">
+                <button class="w-full flex items-center justify-between p-6 text-left focus:outline-none">
+                    <span class="font-bold text-white text-sm md:text-base font-heading">Menga biron-bir boshlang'ich bilim yoki dasturlash kerakmi?</span>
+                    <span class="faq-icon material-symbols-outlined text-slate-400">control_point</span>
+                </button>
+                <div class="faq-content">
+                    <p class="px-6 pb-6 text-xs md:text-sm text-slate-400 leading-relaxed font-body">Asosiy prompt yozish va neyrotarmoqlar kurslarimiz uchun hech qanday dasturlash bilimi talab qilinmaydi. Python va logikaga asoslangan botlar yaratish bo'limida esa boshlang'ich tushunchalarni o'zimiz o'rgatamiz.</p>
+                </div>
+            </div>
+            <!-- FAQ 2 -->
+            <div class="faq-item glass-panel border rounded-xl overflow-hidden shadow-md">
+                <button class="w-full flex items-center justify-between p-6 text-left focus:outline-none">
+                    <span class="font-bold text-white text-sm md:text-base font-heading">Rasmiy sertifikat qanday topshiriladi?</span>
+                    <span class="faq-icon material-symbols-outlined text-slate-400">control_point</span>
+                </button>
+                <div class="faq-content">
+                    <p class="px-6 pb-6 text-xs md:text-sm text-slate-400 leading-relaxed font-body font-body font-body font-body font-body font-body font-body font-body">Bizning darslarimiz va imtihon vazifalarini muvaffaqiyatli yakunlagan barcha talabalarimizga IT-Park and Sensorika muhrlari bosilgan rasmiy sertifikat taqdim etiladi. Universitet va ishlash jarayonida bu sertifikat litsenziya sifatida o'tadi.</p>
+                </div>
+            </div>
+            <!-- FAQ 3 -->
+            <div class="faq-item glass-panel border rounded-xl overflow-hidden shadow-md">
+                <button class="w-full flex items-center justify-between p-6 text-left focus:outline-none">
+                    <span class="font-bold text-white text-sm md:text-base font-heading">To'lovlar bo'lib-bo'lib to'lanadimi?</span>
+                    <span class="faq-icon material-symbols-outlined text-slate-400">control_point</span>
+                </button>
+                <div class="faq-content">
+                    <p class="px-6 pb-6 text-xs md:text-sm text-slate-400 leading-relaxed font-body font-body">Ha, albatta. Katta muddatli kurslarimiz uchun to'lovi to'liq bo'lishiga shart qo'yilmagan. Har oyda ma'lum ulushda to'lash kabi yengil sozlamalar muddatlari mavjud.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 11. CONTACT ===== -->
+    <section id="contact" class="py-24 bg-white/[0.01]">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <!-- Contact Text -->
+            <div class="lg:col-span-5 reveal-init">
+                <h2 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight mb-6 flex flex-col"><span>Savollaringiz</span> <span class="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">Bormi?</span></h2>
+                <p class="text-slate-400 leading-relaxed mb-8 font-body">Ma'lumotlaringizni qoldiring va operatorlarimiz tez fursatda sizga bog'lanib, bepul konsulturalar taqdim etadilar.</p>
+                
+                <div class="space-y-4 font-medium text-sm text-slate-350 font-body">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-purple-600/10 flex items-center justify-center text-purple-400"><span class="material-symbols-outlined text-[18px]">call</span></span>
+                        <a href="tel:+998788884444" class="hover:text-white transition">+998 (78) 888-44-44</a>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-600/10 flex items-center justify-center text-cyan-400"><span class="material-symbols-outlined text-[18px]">mail</span></span>
+                        <a href="mailto:info@aiacademy.uz" class="hover:text-white transition">info@aiacademy.uz</a>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-teal-600/10 flex items-center justify-center text-teal-400"><span class="material-symbols-outlined text-[18px]">location_on</span></span>
+                        <span>Toshkent shahri, NestOne, 2-qavat</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form widget -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl border p-8 shadow-2xl reveal-init delay-150">
+                <form id="contactForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-400 block mb-1 font-body">To'liq ismingiz</label>
+                            <input type="text" required placeholder="Sardor Alimov" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-purple-500 transition-all text-sm font-body">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-400 block mb-1 font-body">Telefon raqamingiz</label>
+                            <input type="tel" required placeholder="+998 (90) 123-45-67" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-purple-500 transition-all text-sm font-body">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 block mb-1 font-body">Xabar matni (Ixtiyoriy)</label>
+                        <textarea placeholder="Savollaringizni shu yerga yozishingiz mumkin..." class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 outline-none focus:border-purple-500 transition-all text-sm h-32 resize-none font-body"></textarea>
+                    </div>
+                    <button type="submit" class="px-8 py-4 bg-purple-600 hover:bg-purple-500 rounded-xl text-white font-bold transition-all shadow-md shadow-purple-900/25 tracking-wider btn-glow font-body">Konsultatsiya Olish</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 12. FOOTER ===== -->
+    <footer class="border-t border-white/5 bg-[#040114]/90 relative z-10 py-16">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-12">
+            <div class="lg:col-span-5 flex flex-col items-start font-body">
+                <a href="#hero" class="flex items-center space-x-2 mb-6">
+                    <span class="text-2xl font-black font-heading tracking-wide bg-gradient-to-r from-purple-500 to-cyan-405 bg-clip-text text-transparent">AI</span>
+                    <span class="text-lg font-bold text-white font-heading tracking-tight">ACADEMY</span>
+                </a>
+                <p class="text-xs text-slate-450 leading-relaxed max-w-sm mb-6">Sun'iy intellekt va neyrotarmoqlar bo'yicha o'zbek tilidagi eng yirik onlayn ta'lim platformasi.</p>
+                <!-- Social media icons -->
+                <div class="flex space-x-3">
+                    <a href="#" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-purple-600 hover:text-white transition flex items-center justify-center text-slate-400"><span class="material-symbols-outlined text-[18px]">public</span></a>
+                    <a href="#" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-indigo-600 hover:text-white transition flex items-center justify-center text-slate-400"><span class="material-symbols-outlined text-[18px]">alternate_email</span></a>
+                    <a href="#" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-cyan-600 hover:text-white transition flex items-center justify-center text-slate-400"><span class="material-symbols-outlined text-[18px]">photo_camera</span></a>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-3">
+                <h4 class="text-sm font-bold text-white mb-4 uppercase tracking-wider font-heading">Menyu</h4>
+                <ul class="space-y-2 text-xs text-slate-400 font-body">
+                    <li><a href="#hero" class="hover:text-white transition">Bosh sahifa</a></li>
+                    <li><a href="#about" class="hover:text-white transition">Biz haqimizda</a></li>
+                    <li><a href="#courses" class="hover:text-white transition">Kurslarimiz</a></li>
+                    <li><a href="#teachers" class="hover:text-white transition">Mentorlar</a></li>
+                </ul>
+            </div>
+
+            <div class="lg:col-span-4">
+                <h4 class="text-sm font-bold text-white mb-4 uppercase tracking-wider font-heading">Muhim Havolalar</h4>
+                <ul class="space-y-2 text-xs text-slate-400 font-body">
+                    <li><a href="#faq" class="hover:text-white transition">Tez-tez beriladigan savollar</a></li>
+                    <li><a href="#pricing" class="hover:text-white transition">Narx Tariflarimiz</a></li>
+                    <li><a href="#contact" class="hover:text-white transition">Murojaat qilish</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 border-t border-white/5 pt-8 text-center md:flex md:justify-between md:items-center">
+            <span class="text-xs text-slate-500 font-body">&copy; 2009-2026 AI ACADEMY. Barcha huquqlar himoyalangan. Dastur patentlangan.</span>
+            <span class="text-xs text-slate-500 mt-4 md:mt-0 block font-body">IT Academy hamda Sensorika loyihasi.</span>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/aca_script.js' %}"></script>
+</body>
+</html>

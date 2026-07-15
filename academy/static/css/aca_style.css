@@ -1,0 +1,395 @@
+/* ============================================================
+   AI ACADEMY — Premium Dark Theme Base Styling
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --bg-dark: #030014;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --grad-purple: #452FF4;
+    --grad-indigo: #6D28D9;
+    --grad-cyan: #06B6D4;
+}
+
+/* Base resets and scroll behaviour */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-dark);
+    color: #e2e8f0;
+    font-family: var(--font-body);
+}
+
+body {
+    background-color: var(--bg-dark);
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+::-webkit-scrollbar-track {
+    background: #05021a;
+}
+::-webkit-scrollbar-thumb {
+    background: #1e1b4b;
+    border-radius: 5px;
+    border: 2px solid #05021a;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #312e81;
+}
+
+/* Scroll Progress Bar */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--grad-purple), var(--grad-indigo), var(--grad-cyan));
+    z-index: 10000;
+    width: 0%;
+    transition: width 0.1s ease-out;
+}
+
+/* Transparent utilities for Glassmorphism */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-panel-hover {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.05);
+}
+
+/* Floating Gradient Blobs */
+.gradient-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    z-index: 0;
+    pointer-events: none;
+    animation: floatBlob 20s infinite alternate ease-in-out;
+}
+
+@keyframes floatBlob {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(80px, 50px) scale(1.2);
+    }
+    100% {
+        transform: translate(-40px, -50px) scale(0.9);
+    }
+}
+
+/* Glowing text & border utilities */
+.text-glow-purple {
+    text-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+}
+.text-glow-cyan {
+    text-shadow: 0 0 30px rgba(6, 182, 212, 0.4);
+}
+
+.glow-card-purple:hover {
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+    border-color: rgba(99, 102, 241, 0.4);
+}
+
+.glow-card-cyan:hover {
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+    border-color: rgba(6, 182, 212, 0.4);
+}
+
+/* Custom Scroll Reveal Classes */
+.reveal-init {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-init.revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Delay reveals */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+
+/* Partner Marquee loop */
+.marquee-container {
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+}
+
+.marquee-content {
+    display: inline-flex;
+    animation: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Preloader styles */
+#preloader {
+    position: fixed;
+    inset: 0;
+    background: #030014;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.preloader-circle {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(139, 92, 246, 0.1);
+    border-radius: 50%;
+    border-top-color: #8b5cf6;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Floating animation for icons */
+.floating-element {
+    animation: floatAnimation 3s ease-in-out infinite;
+}
+
+@keyframes floatAnimation {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* Button glow styling */
+.btn-glow {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 80%);
+    transform: scale(0);
+    transition: transform 0.5s ease-out;
+    pointer-events: none;
+}
+
+.btn-glow:hover::after {
+    transform: scale(1);
+}
+
+/* Custom testimonial slider wrapper */
+.custom-carousel-track {
+    display: flex;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.custom-carousel-item {
+    flex: 0 0 100%;
+    width: 100%;
+    transition: transform 0.5s ease;
+}
+
+@media(min-width: 768px) {
+    .custom-carousel-item {
+        flex: 0 0 50%;
+        width: 50%;
+    }
+}
+
+@media(min-width: 1024px) {
+    .custom-carousel-item {
+        flex: 0 0 33.333333%;
+        width: 33.333333%;
+    }
+}
+
+/* FAQ slide transition */
+.faq-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+}
+
+.faq-item.active .faq-content {
+    max-height: 1000px;
+    transition: max-height 0.4s cubic-bezier(1, 0, 1, 0);
+}
+
+.faq-item .faq-icon {
+    transition: transform 0.3s ease;
+}
+
+.faq-item.active .faq-icon {
+    transform: rotate(45deg);
+}
+
+/* Course Cards transitions */
+.course-card {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-card:hover {
+    transform: translateY(-8px) scale(1.01);
+}
+
+/* ============================================================
+   MOBILE MENU SLIDE-IN PANEL
+   ============================================================ */
+#mobileMenu {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: translateX(0);
+}
+
+#mobileMenu.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ============================================================
+   ROT-45 UTILITY (FAQ icon toggle)
+   ============================================================ */
+.rotate-45 {
+    transform: rotate(45deg);
+}
+
+/* ============================================================
+   NAV ACTIVE LINK INDICATOR
+   ============================================================ */
+nav a.active-link {
+    color: #fff;
+}
+
+/* ============================================================
+   MODAL BACKDROPS
+   ============================================================ */
+#loginPopup,
+#registerPopup {
+    transition: opacity 0.25s ease;
+    opacity: 0;
+}
+
+#loginPopup.opacity-100,
+#registerPopup.opacity-100 {
+    opacity: 1;
+}
+
+/* ============================================================
+   MARQUEE PAUSE ON HOVER
+   ============================================================ */
+.marquee-container:hover .marquee-content {
+    animation-play-state: paused;
+}
+
+/* ============================================================
+   TESTIMONIAL CAROUSEL — dot indicators area
+   ============================================================ */
+.carousel-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.carousel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.3s ease, width 0.3s ease;
+    cursor: pointer;
+}
+
+.carousel-dot.active {
+    background: #8b5cf6;
+    width: 20px;
+    border-radius: 4px;
+}
+
+/* ============================================================
+   CONTACT FORM INPUT FOCUS GLOW
+   ============================================================ */
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3);
+}
+
+/* ============================================================
+   SECTION SEPARATORS — subtle gradient dividers
+   ============================================================ */
+.section-divider {
+    width: 80px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+    margin: 0 auto 1.5rem;
+}
+
+/* ============================================================
+   RESPONSIVE TYPOGRAPHY HELPERS
+   ============================================================ */
+@media (max-width: 640px) {
+    .text-4xl { font-size: 2rem; }
+    .text-5xl { font-size: 2.5rem; }
+}
+
+/* ============================================================
+   FOOTER link hover underline
+   ============================================================ */
+footer a {
+    position: relative;
+}
+
+footer a::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: #8b5cf6;
+    transition: width 0.25s ease;
+}
+
+footer a:hover::after {
+    width: 100%;
+}

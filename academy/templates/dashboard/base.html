@@ -1,0 +1,623 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Academy Dashboard">
+    <title>{% block title %}Dashboard — AI Academy{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --sidebar-w: 260px;
+            --sidebar-collapsed-w: 0px;
+            --topbar-h: 64px;
+            --radius: 12px;
+            --transition: 0.25s ease;
+
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-hover: #f0f2f8;
+            --border: #e2e5ef;
+            --text: #1a1d2e;
+            --text-secondary: #5a5f7a;
+            --text-muted: #8e93b0;
+            --sidebar-bg: #1a1d2e;
+            --sidebar-text: #c4c8da;
+            --sidebar-active: #ffffff;
+            --sidebar-hover: rgba(255,255,255,0.06);
+            --sidebar-divider: rgba(255,255,255,0.08);
+            --accent: #6366f1;
+            --accent-hover: #5457e5;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --glass-bg: rgba(255,255,255,0.72);
+            --glass-border: rgba(255,255,255,0.30);
+            --glass-shadow: 0 8px 32px rgba(0,0,0,0.06);
+            --backdrop: rgba(0,0,0,0.35);
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            --badge-bg: #ef4444;
+        }
+        .dark-mode {
+            --bg: #0f1117;
+            --surface: #1a1d2e;
+            --surface-hover: #242738;
+            --border: #2a2d40;
+            --text: #e8eaf0;
+            --text-secondary: #9ca0b8;
+            --text-muted: #6b6f8a;
+            --sidebar-bg: #12141e;
+            --sidebar-text: #8e93b0;
+            --sidebar-active: #e8eaf0;
+            --sidebar-hover: rgba(255,255,255,0.05);
+            --sidebar-divider: rgba(255,255,255,0.06);
+            --glass-bg: rgba(26,29,46,0.78);
+            --glass-border: rgba(255,255,255,0.08);
+            --glass-shadow: 0 8px 32px rgba(0,0,0,0.30);
+            --backdrop: rgba(0,0,0,0.60);
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.20);
+        }
+
+        html { font-size: 15px; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg); color: var(--text);
+            overflow-x: hidden; min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+
+        /* ---- SIDEBAR ---- */
+        .dashboard-sidebar {
+            position: fixed; top: 0; left: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--sidebar-bg); color: var(--sidebar-text);
+            display: flex; flex-direction: column;
+            z-index: 1000; transition: transform var(--transition);
+            overflow-y: auto; overflow-x: hidden;
+        }
+        .dashboard-sidebar::-webkit-scrollbar { width: 4px; }
+        .dashboard-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .dashboard-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+        .sidebar-header {
+            display: flex; align-items: center; gap: 10px;
+            padding: 20px 20px; font-size: 1.25rem; font-weight: 700;
+            color: var(--sidebar-active); letter-spacing: -0.02em;
+            border-bottom: 1px solid var(--sidebar-divider);
+            flex-shrink: 0;
+        }
+        .sidebar-header i { color: var(--accent); font-size: 1.4rem; }
+        .sidebar-header span { background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .sidebar-nav { flex: 1; padding: 12px 0; }
+        .sidebar-section { padding: 0 16px; margin-top: 8px; }
+        .sidebar-section:first-child { margin-top: 0; }
+        .sidebar-label {
+            font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--text-muted);
+            padding: 12px 8px 6px; opacity: 0.6;
+        }
+        .sidebar-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: 8px;
+            color: var(--sidebar-text); font-size: 0.88rem; font-weight: 500;
+            transition: all 0.15s; cursor: pointer;
+        }
+        .sidebar-link i { width: 20px; text-align: center; font-size: 0.95rem; flex-shrink: 0; }
+        .sidebar-link:hover {
+            background: var(--sidebar-hover); color: var(--sidebar-active);
+        }
+        .sidebar-link.active {
+            background: rgba(99,102,241,0.15); color: var(--sidebar-active);
+        }
+        .sidebar-link.active i { color: var(--accent); }
+
+        .sidebar-footer {
+            padding: 12px 16px; border-top: 1px solid var(--sidebar-divider);
+            flex-shrink: 0;
+        }
+        .sidebar-footer .sidebar-link { border-radius: 8px; }
+
+        /* ---- SIDEBAR OVERLAY (mobile) ---- */
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: var(--backdrop); z-index: 999;
+            opacity: 0; transition: opacity var(--transition);
+        }
+        .sidebar-overlay.show { opacity: 1; }
+        .sidebar-overlay.open { display: block; }
+
+        /* ---- MAIN ---- */
+        .dashboard-main {
+            flex: 1; margin-left: var(--sidebar-w);
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* ---- TOPBAR ---- */
+        .dashboard-topbar {
+            position: sticky; top: 0; z-index: 100;
+            height: var(--topbar-h);
+            display: flex; align-items: center; gap: 12px;
+            padding: 0 28px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .hamburger {
+            display: none; background: none; border: none;
+            font-size: 1.3rem; color: var(--text); cursor: pointer;
+            padding: 4px; border-radius: 6px;
+        }
+        .hamburger:hover { background: var(--surface-hover); }
+
+        .topbar-search {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 14px; flex: 1; max-width: 380px;
+            transition: border-color 0.15s;
+        }
+        .topbar-search:focus-within { border-color: var(--accent); }
+        .topbar-search i { color: var(--text-muted); font-size: 0.9rem; }
+        .topbar-search input {
+            border: none; background: none; outline: none;
+            color: var(--text); font-size: 0.88rem; width: 100%;
+            font-family: inherit;
+        }
+        .topbar-search input::placeholder { color: var(--text-muted); }
+
+        .topbar-spacer { flex: 1; }
+
+        .topbar-actions { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn {
+            position: relative; width: 38px; height: 38px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 1.1rem; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .topbar-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+        .notification-badge {
+            position: absolute; top: 4px; right: 4px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            border-radius: 8px; background: var(--badge-bg); color: #fff;
+            font-size: 0.6rem; font-weight: 700; line-height: 16px; text-align: center;
+        }
+
+        .avatar-dropdown { position: relative; }
+        .avatar-btn {
+            display: flex; align-items: center; gap: 8px;
+            padding: 4px 8px 4px 4px; border-radius: 8px;
+            border: none; background: transparent; cursor: pointer;
+            color: var(--text); transition: background 0.15s;
+        }
+        .avatar-btn:hover { background: var(--surface-hover); }
+        .avatar-img {
+            width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+            background: var(--border);
+        }
+        .avatar-initials {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700;
+        }
+        .avatar-btn i { font-size: 0.7rem; color: var(--text-muted); }
+
+        .dropdown-menu {
+            display: none; position: absolute; top: calc(100% + 6px); right: 0;
+            min-width: 200px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12); z-index: 200;
+            padding: 6px; overflow: hidden;
+        }
+        .dropdown-menu.open { display: block; }
+        .dropdown-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 8px;
+            color: var(--text); font-size: 0.85rem; font-weight: 500;
+            transition: background 0.12s; cursor: pointer;
+        }
+        .dropdown-item i { width: 18px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+        .dropdown-item:hover { background: var(--surface-hover); }
+        .dropdown-divider { height: 1px; background: var(--border); margin: 4px 8px; }
+        .dropdown-item.text-danger { color: var(--danger); }
+        .dropdown-item.text-danger i { color: var(--danger); }
+
+        /* ---- BREADCRUMB ---- */
+        .dashboard-breadcrumb {
+            padding: 16px 28px 0; display: flex; align-items: center;
+            gap: 6px; flex-wrap: wrap;
+        }
+        .dashboard-breadcrumb a {
+            color: var(--text-muted); font-size: 0.82rem; font-weight: 500;
+        }
+        .dashboard-breadcrumb a:hover { color: var(--accent); }
+        .dashboard-breadcrumb span {
+            color: var(--text-muted); font-size: 0.7rem;
+        }
+        .dashboard-breadcrumb .current {
+            color: var(--text-secondary); font-size: 0.82rem; font-weight: 500;
+        }
+
+        /* ---- CONTENT ---- */
+        .dashboard-content {
+            flex: 1; padding: 24px 28px 40px;
+        }
+
+        /* ---- GLASS CARD ---- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow);
+            padding: 24px;
+        }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 1024px) {
+            .dashboard-sidebar { transform: translateX(-100%); }
+            .dashboard-sidebar.open { transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+            .dashboard-main { margin-left: 0; }
+            .hamburger { display: flex; }
+        }
+        @media (min-width: 1025px) {
+            .sidebar-overlay { display: none !important; }
+        }
+        @media (max-width: 640px) {
+            .topbar-search { max-width: none; }
+            .dashboard-topbar { padding: 0 16px; gap: 8px; }
+            .dashboard-content { padding: 16px; }
+            .dashboard-breadcrumb { padding: 12px 16px 0; }
+            .sidebar-header { padding: 16px 16px; }
+            .sidebar-link { padding: 10px 12px; }
+            .dashboard-sidebar { width: 100%; max-width: 300px; }
+        }
+    </style>
+</head>
+<body class="dashboard-body{% if current_theme == 'dark' %} dark-mode{% endif %}">
+    <div class="dashboard-wrapper">
+
+        <!-- Sidebar overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-robot"></i>
+                <span>AI Academy</span>
+            </div>
+            <nav class="sidebar-nav">
+
+                {% if user.is_student %}
+                <div class="sidebar-section">
+                    <div class="sidebar-label">Student</div>
+
+                    <a href="{% url 'dashboard:student_dashboard' %}" class="sidebar-link{% if active_tab == 'student_dashboard' %} active{% endif %}">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:student_courses' %}" class="sidebar-link{% if active_tab == 'student_courses' %} active{% endif %}">
+                        <i class="fas fa-book-open"></i> My Courses
+                    </a>
+                    <a href="{% url 'dashboard:student_lessons' %}" class="sidebar-link{% if active_tab == 'student_lessons' %} active{% endif %}">
+                        <i class="fas fa-video"></i> Lessons
+                    </a>
+                    <a href="{% url 'dashboard:student_homework' %}" class="sidebar-link{% if active_tab == 'student_homework' %} active{% endif %}">
+                        <i class="fas fa-file-alt"></i> Homework
+                    </a>
+                    <a href="{% url 'dashboard:student_tests' %}" class="sidebar-link{% if active_tab == 'student_tests' %} active{% endif %}">
+                        <i class="fas fa-pencil-alt"></i> Tests
+                    </a>
+                    <a href="{% url 'dashboard:student_certificates' %}" class="sidebar-link{% if active_tab == 'student_certificates' %} active{% endif %}">
+                        <i class="fas fa-certificate"></i> Certificates
+                    </a>
+                    <a href="{% url 'dashboard:student_attendance' %}" class="sidebar-link{% if active_tab == 'student_attendance' %} active{% endif %}">
+                        <i class="fas fa-calendar-check"></i> Attendance
+                    </a>
+                    <a href="{% url 'dashboard:student_payments' %}" class="sidebar-link{% if active_tab == 'student_payments' %} active{% endif %}">
+                        <i class="fas fa-credit-card"></i> Payments
+                    </a>
+                    <a href="{% url 'dashboard:student_messages' %}" class="sidebar-link{% if active_tab == 'student_messages' %} active{% endif %}">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                    <a href="{% url 'dashboard:student_calendar' %}" class="sidebar-link{% if active_tab == 'student_calendar' %} active{% endif %}">
+                        <i class="fas fa-calendar-alt"></i> Calendar
+                    </a>
+                    <a href="{% url 'dashboard:student_downloads' %}" class="sidebar-link{% if active_tab == 'student_downloads' %} active{% endif %}">
+                        <i class="fas fa-download"></i> Downloads
+                    </a>
+                    <a href="{% url 'dashboard:student_settings' %}" class="sidebar-link{% if active_tab == 'student_settings' %} active{% endif %}">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </div>
+
+                {% elif user.is_teacher %}
+                <div class="sidebar-section">
+                    <div class="sidebar-label">Teacher</div>
+
+                    <a href="{% url 'dashboard:teacher_dashboard' %}" class="sidebar-link{% if active_tab == 'teacher_dashboard' %} active{% endif %}">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:teacher_students' %}" class="sidebar-link{% if active_tab == 'teacher_students' %} active{% endif %}">
+                        <i class="fas fa-users"></i> Students
+                    </a>
+                    <a href="{% url 'dashboard:teacher_courses' %}" class="sidebar-link{% if active_tab == 'teacher_courses' %} active{% endif %}">
+                        <i class="fas fa-book-open"></i> Courses
+                    </a>
+                    <a href="{% url 'dashboard:teacher_lessons' %}" class="sidebar-link{% if active_tab == 'teacher_lessons' %} active{% endif %}">
+                        <i class="fas fa-video"></i> Lessons
+                    </a>
+                    <a href="{% url 'dashboard:teacher_homework' %}" class="sidebar-link{% if active_tab == 'teacher_homework' %} active{% endif %}">
+                        <i class="fas fa-file-alt"></i> Homework
+                    </a>
+                    <a href="{% url 'dashboard:teacher_tests' %}" class="sidebar-link{% if active_tab == 'teacher_tests' %} active{% endif %}">
+                        <i class="fas fa-pencil-alt"></i> Tests
+                    </a>
+                    <a href="{% url 'dashboard:teacher_attendance' %}" class="sidebar-link{% if active_tab == 'teacher_attendance' %} active{% endif %}">
+                        <i class="fas fa-calendar-check"></i> Attendance
+                    </a>
+                    <a href="{% url 'dashboard:teacher_analytics' %}" class="sidebar-link{% if active_tab == 'teacher_analytics' %} active{% endif %}">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                    <a href="{% url 'dashboard:teacher_messages' %}" class="sidebar-link{% if active_tab == 'teacher_messages' %} active{% endif %}">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                </div>
+
+                {% elif user.is_admin_role %}
+                <div class="sidebar-section">
+                    <div class="sidebar-label">Admin</div>
+
+                    <a href="{% url 'dashboard:admin_dashboard' %}" class="sidebar-link{% if active_tab == 'admin_dashboard' %} active{% endif %}">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:admin_students' %}" class="sidebar-link{% if active_tab == 'admin_students' %} active{% endif %}">
+                        <i class="fas fa-user-graduate"></i> Students
+                    </a>
+                    <a href="{% url 'dashboard:admin_teachers' %}" class="sidebar-link{% if active_tab == 'admin_teachers' %} active{% endif %}">
+                        <i class="fas fa-chalkboard-teacher"></i> Teachers
+                    </a>
+                    <a href="{% url 'dashboard:admin_courses' %}" class="sidebar-link{% if active_tab == 'admin_courses' %} active{% endif %}">
+                        <i class="fas fa-book-open"></i> Courses
+                    </a>
+                    <a href="{% url 'dashboard:admin_lessons' %}" class="sidebar-link{% if active_tab == 'admin_lessons' %} active{% endif %}">
+                        <i class="fas fa-video"></i> Lessons
+                    </a>
+                    <a href="{% url 'dashboard:admin_payments' %}" class="sidebar-link{% if active_tab == 'admin_payments' %} active{% endif %}">
+                        <i class="fas fa-credit-card"></i> Payments
+                    </a>
+                    <a href="{% url 'dashboard:admin_certificates' %}" class="sidebar-link{% if active_tab == 'admin_certificates' %} active{% endif %}">
+                        <i class="fas fa-certificate"></i> Certificates
+                    </a>
+                    <a href="{% url 'dashboard:admin_analytics' %}" class="sidebar-link{% if active_tab == 'admin_analytics' %} active{% endif %}">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </a>
+                    <a href="{% url 'dashboard:admin_settings' %}" class="sidebar-link{% if active_tab == 'admin_settings' %} active{% endif %}">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="{% url 'dashboard:admin_faq' %}" class="sidebar-link{% if active_tab == 'admin_faq' %} active{% endif %}">
+                        <i class="fas fa-question-circle"></i> FAQ
+                    </a>
+                    <a href="{% url 'dashboard:admin_testimonials' %}" class="sidebar-link{% if active_tab == 'admin_testimonials' %} active{% endif %}">
+                        <i class="fas fa-star"></i> Testimonials
+                    </a>
+                    <a href="{% url 'dashboard:admin_media' %}" class="sidebar-link{% if active_tab == 'admin_media' %} active{% endif %}">
+                        <i class="fas fa-photo-video"></i> Media
+                    </a>
+                    <a href="{% url 'dashboard:admin_notifications' %}" class="sidebar-link{% if active_tab == 'admin_notifications' %} active{% endif %}">
+                        <i class="fas fa-bell"></i> Notifications
+                    </a>
+                </div>
+                {% endif %}
+
+            </nav>
+
+            <div class="sidebar-footer">
+                    <a href="{% url 'accounts:logout' %}" class="sidebar-link">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search courses, lessons..." id="globalSearch">
+                </div>
+
+                <div class="topbar-spacer"></div>
+
+                <div class="topbar-actions">
+
+                    <!-- Theme toggle -->
+                    <button class="topbar-btn" id="themeToggle" title="Toggle theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    <button class="topbar-btn" id="notifBtn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        {% if unread_notifications > 0 %}
+                        <span class="notification-badge">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </button>
+
+                    <!-- Avatar dropdown -->
+                    <div class="avatar-dropdown">
+                        <button class="avatar-btn" id="avatarBtn">
+                            {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="Avatar" class="avatar-img">
+                            {% else %}
+                            <span class="avatar-initials">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
+                            {% endif %}
+                            <span style="font-size:0.85rem;font-weight:500;display:none;" class="avatar-name-md">{{ user.get_full_name|default:user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu" id="avatarMenu">
+                            <a href="{% url 'accounts:profile' %}" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            {% if user.is_student %}
+                            <a href="{% url 'dashboard:student_settings' %}" class="dropdown-item">
+                            {% elif user.is_admin_role %}
+                            <a href="{% url 'dashboard:admin_settings' %}" class="dropdown-item">
+                            {% else %}
+                            <a href="{% url 'accounts:profile_update' %}" class="dropdown-item">
+                            {% endif %}
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form method="POST" action="{% url 'accounts:logout' %}" style="display:contents;">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger" style="width:100%;border:none;background:none;font-family:inherit;font-size:inherit;cursor:pointer;">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- BREADCRUMB -->
+            {% block breadcrumb %}
+            <nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+                <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+                <span> / </span>
+                <span class="current">{% block breadcrumb_current %}Dashboard{% endblock %}</span>
+            </nav>
+            {% endblock %}
+
+            <!-- CONTENT -->
+            <div class="dashboard-content">
+                {% include 'includes/messages.html' %}
+                {% block dashboard_content %}{% endblock %}
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const hamburger = document.getElementById('hamburgerBtn');
+
+            function openSidebar() {
+                sidebar.classList.add('open');
+                overlay.classList.add('open');
+                overlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeSidebar() {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+                overlay.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            if (hamburger) {
+                hamburger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (sidebar.classList.contains('open')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
+                });
+            }
+            if (overlay) {
+                overlay.addEventListener('click', closeSidebar);
+            }
+
+            // Close sidebar on Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                    closeSidebar();
+                }
+            });
+
+            // Avatar dropdown
+            const avatarBtn = document.getElementById('avatarBtn');
+            const avatarMenu = document.getElementById('avatarMenu');
+            if (avatarBtn && avatarMenu) {
+                avatarBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    avatarMenu.classList.toggle('open');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!avatarBtn.contains(e.target) && !avatarMenu.contains(e.target)) {
+                        avatarMenu.classList.remove('open');
+                    }
+                });
+            }
+
+            // Theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    const isDark = document.body.classList.toggle('dark-mode');
+                    document.cookie = 'theme=' + (isDark ? 'dark' : 'light') + ';path=/;max-age=' + (365 * 24 * 60 * 60);
+                    const icon = themeToggle.querySelector('i');
+                    if (isDark) {
+                        icon.className = 'fas fa-sun';
+                    } else {
+                        icon.className = 'fas fa-moon';
+                    }
+                });
+                // Set initial icon based on body class
+                const icon = themeToggle.querySelector('i');
+                if (document.body.classList.contains('dark-mode')) {
+                    icon.className = 'fas fa-sun';
+                } else {
+                    icon.className = 'fas fa-moon';
+                }
+            }
+
+            // Global search — placeholder
+            const searchInput = document.getElementById('globalSearch');
+            if (searchInput) {
+                searchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        const q = this.value.trim();
+                        if (q.length > 0) {
+                            window.location.href = '{% url "dashboard:student_courses" %}?q=' + encodeURIComponent(q);
+                        }
+                    }
+                });
+            }
+
+        })();
+    </script>
+
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

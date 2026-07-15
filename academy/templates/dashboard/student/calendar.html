@@ -1,0 +1,153 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Calendar | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Calendar</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_calendar' %}
+{% now "Y-m-d" as today_iso %}
+{% now "F" as current_month %}
+{% now "Y" as current_year_full %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Calendar</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ current_month }} {{ current_year_full }}</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button onclick="navigateMonth(-1)" style="padding:8px 14px;border-radius:6px;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);font-size:0.85rem;cursor:pointer;"><i class="fas fa-chevron-left"></i></button>
+        <button onclick="navigateMonth(0)" style="padding:8px 14px;border-radius:6px;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);font-size:0.85rem;cursor:pointer;">Today</button>
+        <button onclick="navigateMonth(1)" style="padding:8px 14px;border-radius:6px;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);font-size:0.85rem;cursor:pointer;"><i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:1fr 320px;gap:24px;">
+    <div class="glass-card" style="padding:0;overflow:hidden;">
+        <div class="calendar-weekdays" style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface-hover);border-bottom:1px solid var(--border);">
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Sun</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Mon</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Tue</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Wed</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Thu</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Fri</div>
+            <div style="padding:10px 4px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);">Sat</div>
+        </div>
+        <div class="calendar-dates" style="display:grid;grid-template-columns:repeat(7,1fr);">
+            {% with first_day=today|date:"w" %}
+            {% for _ in "1234567890123456789012345678901234567890"|make_list %}
+            {% if forloop.counter <= 35 %}
+            <div class="calendar-cell" style="min-height:90px;padding:6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:0.8rem;cursor:pointer;transition:background 0.12s;position:relative;" onclick="showDayDetail('Day {{ forloop.counter }}')">
+                <span style="font-weight:500;color:var(--text-secondary);">{{ forloop.counter }}</span>
+            </div>
+            {% endif %}
+            {% endfor %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <div>
+        <div class="glass-card" style="margin-bottom:16px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;"><i class="fas fa-video" style="color:var(--accent);margin-right:8px;"></i>Upcoming Lessons</h3>
+            {% if lessons %}
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for lesson in lessons %}
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;background:rgba(99,102,241,0.06);border-left:3px solid var(--accent);">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ lesson.title }}</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);">{{ lesson.module.course.title }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:0.85rem;">No upcoming lessons</div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card" style="margin-bottom:16px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;"><i class="fas fa-hourglass-end" style="color:var(--danger);margin-right:8px;"></i>Homework Deadlines</h3>
+            {% if homework_deadlines %}
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for hw in homework_deadlines %}
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;background:rgba(239,68,68,0.06);border-left:3px solid var(--danger);">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ hw.title }}</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);">Due {{ hw.due_date|date:"M j, Y" }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:0.85rem;">No upcoming deadlines</div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;">Legend</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+                    <span style="width:14px;height:14px;border-radius:4px;background:var(--accent);display:inline-block;"></span>
+                    <span>Lessons</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+                    <span style="width:14px;height:14px;border-radius:4px;background:var(--danger);display:inline-block;"></span>
+                    <span>Homework Deadlines</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+                    <span style="width:14px;height:14px;border-radius:4px;background:var(--success);display:inline-block;"></span>
+                    <span>Today</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="dayDetailModal" style="display:none;position:fixed;inset:0;z-index:2000;background:var(--backdrop);align-items:center;justify-content:center;">
+    <div class="glass-card" style="width:100%;max-width:400px;margin:20px;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 id="dayDetailTitle" style="font-size:1.05rem;font-weight:700;">Day</h3>
+            <button onclick="hideDayDetail()" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="dayDetailContent" style="font-size:0.88rem;color:var(--text-secondary);">
+            <p>No events scheduled for this day.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function navigateMonth(delta) {
+    alert('Calendar navigation: ' + (delta === 0 ? 'Today' : (delta > 0 ? 'Next month' : 'Previous month')));
+}
+
+function showDayDetail(day) {
+    document.getElementById('dayDetailTitle').textContent = day;
+    document.getElementById('dayDetailModal').style.display = 'flex';
+}
+
+function hideDayDetail() {
+    document.getElementById('dayDetailModal').style.display = 'none';
+}
+
+document.getElementById('dayDetailModal').addEventListener('click', function(e) {
+    if (e.target === this) hideDayDetail();
+});
+</script>
+
+<style>
+.calendar-cell:hover { background:var(--surface-hover); }
+.calendar-cell.today { background:rgba(99,102,241,0.06); }
+@media (max-width:768px) {
+    .row { grid-template-columns:1fr !important; }
+    .calendar-cell { min-height:60px !important; font-size:0.75rem !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

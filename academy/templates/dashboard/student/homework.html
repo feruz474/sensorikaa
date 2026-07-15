@@ -1,0 +1,105 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Homework | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Homework</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_homework' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Homework</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ submissions|length }} submission{% if submissions|length != 1 %}s{% endif %} total</p>
+    </div>
+    <div class="homework-stats" style="display:flex;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:0.82rem;color:var(--text-secondary);"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warning);margin-right:4px;"></span>{{ submissions|dictsort:"is_graded"|first }} Pending</span>
+        <span style="font-size:0.82rem;color:var(--text-secondary);"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--success);margin-right:4px;"></span>{{ submissions|dictsort:"is_graded"|last }} Graded</span>
+    </div>
+</div>
+
+{% if submissions %}
+<div style="overflow-x:auto;">
+    <table class="homework-table" style="width:100%;border-collapse:separate;border-spacing:0;">
+        <thead>
+            <tr style="background:var(--surface-hover);">
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Homework</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Course</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Submitted</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Status</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Score</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Feedback</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in submissions %}
+            <tr style="border-bottom:1px solid var(--border);transition:background 0.12s;">
+                <td style="padding:14px 16px;font-size:0.88rem;font-weight:600;">{{ sub.homework.title }}</td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);">{{ sub.homework.lesson.module.course.title }}</td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);">{{ sub.submitted_at|date:"M j, Y" }}</td>
+                <td style="padding:14px 16px;text-align:center;">
+                    {% if sub.is_graded %}
+                    <span class="badge badge-graded" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(34,197,94,0.1);color:var(--success);">
+                        <i class="fas fa-check-circle"></i> Graded
+                    </span>
+                    {% else %}
+                    <span class="badge badge-pending" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(245,158,11,0.1);color:var(--warning);">
+                        <i class="fas fa-clock"></i> Pending
+                    </span>
+                    {% endif %}
+                </td>
+                <td style="padding:14px 16px;text-align:center;font-weight:700;font-size:0.9rem;">
+                    {% if sub.score is not None %}
+                    <span style="color:var(--success);">{{ sub.score }}/{{ sub.homework.max_score }}</span>
+                    {% else %}
+                    <span style="color:var(--text-muted);">--</span>
+                    {% endif %}
+                </td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    {% if sub.feedback %}{{ sub.feedback }}{% else %}<span style="color:var(--text-muted);">--</span>{% endif %}
+                </td>
+                <td style="padding:14px 16px;text-align:center;">
+                    <div style="display:flex;gap:6px;justify-content:center;">
+                        <a href="{% url 'homework:detail' sub.pk %}" class="btn-action" style="padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        {% if not sub.is_graded %}
+                        <a href="{% url 'homework:submit' sub.homework.pk %}" class="btn-action btn-submit" style="padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--accent);color:#fff;border:none;text-decoration:none;">
+                            <i class="fas fa-upload"></i> Submit
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-file-alt" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Homework Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto;">Your homework submissions will appear here once you start your courses.</p>
+</div>
+{% endif %}
+
+<style>
+.homework-table tbody tr:hover { background:var(--surface-hover); }
+.btn-action:hover { opacity:0.85; }
+@media (max-width:768px) {
+    .homework-table { font-size:0.82rem; }
+    .homework-table td, .homework-table th { padding:10px 10px !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

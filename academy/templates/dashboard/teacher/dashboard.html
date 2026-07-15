@@ -1,0 +1,189 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Teacher Dashboard | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <span class="current">Dashboard</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_dashboard' %}
+{% now "Y" as current_year %}
+{% now "F j, Y" as current_date %}
+
+<div class="teacher-dashboard">
+    <div class="welcome-header glass-card" style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+            <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:4px;">Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+            <p style="color:var(--text-secondary);font-size:0.9rem;"><i class="far fa-calendar-alt" style="margin-right:6px;"></i>{{ current_date }}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{% url 'dashboard:teacher_courses' %}" class="btn btn-primary" style="padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-weight:600;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+                <i class="fas fa-plus-circle"></i> Manage Courses
+            </a>
+            <a href="{% url 'dashboard:teacher_analytics' %}" class="btn btn-outline" style="padding:10px 20px;border-radius:8px;background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:600;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a>
+            <a href="{% url 'dashboard:teacher_attendance' %}" class="btn btn-outline" style="padding:10px 20px;border-radius:8px;background:transparent;color:var(--text-secondary);border:1px solid var(--border);font-weight:600;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+                <i class="fas fa-calendar-check"></i> Attendance
+            </a>
+        </div>
+    </div>
+
+    <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:24px;">
+        <div class="stat-card glass-card" style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(99,102,241,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-book-open" style="color:var(--accent);font-size:1.3rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.6rem;font-weight:800;line-height:1.2;">{{ course_count }}</div>
+                <div style="color:var(--text-secondary);font-size:0.82rem;font-weight:500;">My Courses</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card" style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(34,197,94,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-users" style="color:var(--success);font-size:1.3rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.6rem;font-weight:800;line-height:1.2;">{{ student_count }}</div>
+                <div style="color:var(--text-secondary);font-size:0.82rem;font-weight:500;">Students</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card" style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-file-alt" style="color:var(--warning);font-size:1.3rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.6rem;font-weight:800;line-height:1.2;">{{ pending_submissions }}</div>
+                <div style="color:var(--text-secondary);font-size:0.82rem;font-weight:500;">Pending Grading</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card" style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(239,68,68,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-chart-line" style="color:var(--danger);font-size:1.3rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.6rem;font-weight:800;line-height:1.2;">{{ avg_score|default:"--" }}</div>
+                <div style="color:var(--text-secondary);font-size:0.82rem;font-weight:500;">Avg Score</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card" style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(99,102,241,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-calendar-check" style="color:var(--accent);font-size:1.3rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.6rem;font-weight:800;line-height:1.2;">{{ attendance_today|default:"0" }}</div>
+                <div style="color:var(--text-secondary);font-size:0.82rem;font-weight:500;">Today's Attendance</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px;">
+        <div class="glass-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                <h3 style="font-size:1.05rem;font-weight:700;"><i class="fas fa-history" style="color:var(--accent);margin-right:8px;"></i>Recent Submissions</h3>
+                <a href="{% url 'dashboard:teacher_homework' %}" style="font-size:0.82rem;color:var(--accent);">View All</a>
+            </div>
+            {% if recent_submissions %}
+            <div style="overflow-x:auto;">
+                <table class="submissions-table" style="width:100%;border-collapse:separate;border-spacing:0;">
+                    <thead>
+                        <tr style="background:var(--surface-hover);">
+                            <th style="padding:10px 14px;text-align:left;font-size:0.78rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Student</th>
+                            <th style="padding:10px 14px;text-align:left;font-size:0.78rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Homework</th>
+                            <th style="padding:10px 14px;text-align:center;font-size:0.78rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Status</th>
+                            <th style="padding:10px 14px;text-align:right;font-size:0.78rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in recent_submissions %}
+                        <tr style="border-bottom:1px solid var(--border);transition:background 0.12s;">
+                            <td style="padding:10px 14px;font-size:0.85rem;font-weight:500;">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                            <td style="padding:10px 14px;font-size:0.82rem;color:var(--text-secondary);">{{ sub.homework.title }}</td>
+                            <td style="padding:10px 14px;text-align:center;">
+                                {% if sub.is_graded %}
+                                <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:0.72rem;font-weight:600;background:rgba(34,197,94,0.1);color:var(--success);">
+                                    <i class="fas fa-check-circle"></i> Graded
+                                </span>
+                                {% else %}
+                                <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:0.72rem;font-weight:600;background:rgba(245,158,11,0.1);color:var(--warning);">
+                                    <i class="fas fa-clock"></i> Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:10px 14px;text-align:right;">
+                                <a href="{% url 'homework:grade' sub.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;">
+                                    <i class="fas fa-pencil-alt"></i> Grade
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fas fa-inbox" style="font-size:2rem;margin-bottom:12px;display:block;"></i>
+                <p style="font-size:0.9rem;">No recent submissions.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+            <div class="glass-card">
+                <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;"><i class="fas fa-calendar-day" style="color:var(--accent);margin-right:8px;"></i>Upcoming Lessons</h3>
+                {% if upcoming_lessons %}
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    {% for lesson in upcoming_lessons %}
+                    <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:var(--surface-hover);">
+                        <i class="fas fa-video" style="color:var(--accent);font-size:0.9rem;width:16px;text-align:center;"></i>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-size:0.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ lesson.title }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">{{ lesson.module.course.title }}</div>
+                        </div>
+                        <span style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;">{{ lesson.duration_minutes }}m</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:24px 16px;color:var(--text-muted);">
+                    <i class="fas fa-calendar" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                    <p style="font-size:0.85rem;">No upcoming lessons.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;"><i class="fas fa-bolt" style="color:var(--warning);margin-right:8px;"></i>Quick Actions</h3>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <a href="{% url 'dashboard:teacher_lessons' %}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-hover);color:var(--text);font-size:0.85rem;font-weight:500;text-decoration:none;transition:background 0.12s;">
+                        <i class="fas fa-plus-circle" style="color:var(--accent);width:18px;text-align:center;"></i> Add New Lesson
+                    </a>
+                    <a href="{% url 'dashboard:teacher_homework' %}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-hover);color:var(--text);font-size:0.85rem;font-weight:500;text-decoration:none;transition:background 0.12s;">
+                        <i class="fas fa-file-alt" style="color:var(--success);width:18px;text-align:center;"></i> Create Homework
+                    </a>
+                    <a href="{% url 'dashboard:teacher_tests' %}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-hover);color:var(--text);font-size:0.85rem;font-weight:500;text-decoration:none;transition:background 0.12s;">
+                        <i class="fas fa-pencil-alt" style="color:var(--warning);width:18px;text-align:center;"></i> Create Quiz
+                    </a>
+                    <a href="{% url 'dashboard:teacher_attendance' %}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-hover);color:var(--text);font-size:0.85rem;font-weight:500;text-decoration:none;transition:background 0.12s;">
+                        <i class="fas fa-calendar-check" style="color:var(--danger);width:18px;text-align:center;"></i> Mark Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.teacher-dashboard .btn:hover { opacity:0.85; transform:translateY(-1px); transition:all 0.15s; }
+.submissions-table tbody tr:hover { background:var(--surface-hover); }
+.quick-action-item:hover { background:var(--surface-hover); }
+@media (max-width:768px) {
+    .teacher-dashboard .row { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

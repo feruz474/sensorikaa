@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} — AI Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#030014',
+                        glassBg: 'rgba(255, 255, 255, 0.02)',
+                    },
+                    fontFamily: {
+                        heading: ['Outfit', 'sans-serif'],
+                        body: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/aca_style.css' %}">
+</head>
+<body class="bg-darkBg text-slate-200 overflow-x-hidden font-body selection:bg-purple-600 selection:text-white">
+
+    <!-- Navbar Header Placeholder (Minimal) -->
+    <header class="header fixed top-0 w-full z-50 transition-all duration-300 glass-panel border-b border-white/10 py-4">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl font-black font-heading tracking-wide bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent">AI</span>
+                <span class="text-lg font-bold text-white font-heading tracking-tight">ACADEMY</span>
+            </a>
+            <nav class="hidden lg:flex items-center space-x-4">
+                <a href="/" class="px-4 py-2 hover:text-white hover:bg-white/5 rounded-md transition text-sm">Bosh Sahifaga Qaytish</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="min-h-screen pt-32 pb-24 relative overflow-hidden">
+        <!-- Background Effects -->
+        <div class="absolute w-[600px] h-[600px] bg-purple-600/10 blur-[120px] rounded-full top-20 -left-20"></div>
+        <div class="absolute w-[400px] h-[400px] bg-cyan-600/10 blur-[120px] rounded-full bottom-20 -right-20"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            <!-- Left Content: Hero & Syllabus -->
+            <div class="lg:col-span-8">
+                <!-- Tag -->
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-bold uppercase tracking-wider mb-6">
+                    <span class="material-symbols-outlined text-[14px]">psychology</span>
+                    <span>{{ prefix_text }}</span>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-4xl md:text-6xl font-black font-heading text-white tracking-tight mb-6">
+                    {{ title }} <br>
+                    <span class="bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent break-words">To'liq Moduli</span>
+                </h1>
+
+                <!-- Brief Info -->
+                <p class="text-slate-400 leading-relaxed mb-10 text-lg">
+                    Ushbu yo'nalish orqali eng zamonaviy bilimlarni egallab, o'z malakangizni yangi bosqichga olib chiqing. "{{ title }}" – bu sohadagi fundamental ko'nikmalar va ilg'or tajribalarni o'zida jamlagan intensiv to'plam. Dastur doirasida siz nafaqat nazariy bilimlarga, balki 10 dan ortiq amaliy loyihalarga ega bo'lasiz.
+                </p>
+
+                <!-- Value Props Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-16">
+                    <div class="glass-panel p-6 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] transition">
+                        <span class="material-symbols-outlined text-3xl text-purple-400 mb-4 block">menu_book</span>
+                        <h3 class="text-white font-bold mb-2">Nazariya va Amaliyot</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Real keyslar ustida ishlash imkoniyati, xalqaro tajriba tahlili.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] transition">
+                        <span class="material-symbols-outlined text-3xl text-cyan-400 mb-4 block">code_blocks</span>
+                        <h3 class="text-white font-bold mb-2">Mentorlar Ko'magi</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Topshiriqlarni tekshirib boruvchi, to'liq qo'llab quvvatlash xizmati.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] transition">
+                        <span class="material-symbols-outlined text-3xl text-indigo-400 mb-4 block">model_training</span>
+                        <h3 class="text-white font-bold mb-2">Sertifikatovka</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Kurs so'ngida bilimingizni tasdiqlovchi rasmiy hujjat.</p>
+                    </div>
+                </div>
+
+                <!-- Fake Syllabus -->
+                <h3 class="text-2xl font-bold font-heading text-white mb-6 border-b border-white/10 pb-4">Dastur Mundarijasi</h3>
+                <div class="space-y-4 mb-16 text-sm">
+                    <!-- Module 1 -->
+                    <div class="glass-panel border-l-4 border-l-purple-500 border-t border-r border-b border-white/5 p-6 rounded-r-xl">
+                        <div class="flex items-center justify-between cursor-pointer">
+                            <h4 class="font-bold text-white text-base">Modul 1: Muqaddima va Asosiy tushunchalar</h4>
+                            <span class="material-symbols-outlined text-slate-400">expand_more</span>
+                        </div>
+                        <p class="mt-2 text-slate-400 text-xs leading-relaxed">Bo'lim haqida kirish so'zi, atamalar luf'ati va ish qurollarini to'g'ri o'rnatish tartibi. Ushbu modul kelajakda murakkab ishlarni qilish uchun fundament yaratadi.</p>
+                    </div>
+                    <!-- Module 2 -->
+                    <div class="glass-panel border-l-4 border-l-cyan-500 border-t border-r border-b border-white/5 p-6 rounded-r-xl">
+                        <div class="flex items-center justify-between cursor-pointer">
+                            <h4 class="font-bold text-white text-base">Modul 2: Arhitektura va Mexanizmlar</h4>
+                            <span class="material-symbols-outlined text-slate-400">expand_more</span>
+                        </div>
+                        <p class="mt-2 text-slate-400 text-xs leading-relaxed">Ichki ishlash prinsiplari, ma'lumotlar oqimi va mantiqiy strukturalarni analiz qilish. Xatolar bilan ishlash strategiyalari.</p>
+                    </div>
+                    <!-- Module 3 -->
+                    <div class="glass-panel border-l-4 border-l-indigo-500 border-t border-r border-b border-white/5 p-6 rounded-r-xl">
+                        <div class="flex items-center justify-between cursor-pointer">
+                            <h4 class="font-bold text-white text-base">Modul 3: Murakkab Amaliyot va Yakun</h4>
+                            <span class="material-symbols-outlined text-slate-400">expand_more</span>
+                        </div>
+                        <p class="mt-2 text-slate-400 text-xs leading-relaxed">Oldingi fanlarni birlashtirib yakunlayuvchi kata proektni boshlash. Natijani validatsiya va test qilish usullari.</p>
+                    </div>
+                </div>
+
+                <a href="/" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition group w-fit">
+                    <span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                    Asosiy ekranga qaytish
+                </a>
+            </div>
+
+            <!-- Right Sidebar: Stats & CTA Check -->
+            <div class="lg:col-span-4 mt-12 lg:mt-0">
+                <div class="glass-panel border border-white/10 rounded-2xl p-8 sticky top-24 shadow-2xl">
+                    <div class="text-3xl font-black font-heading text-white mb-2">Bepul/Premium</div>
+                    <p class="text-xs text-slate-400 mb-6 border-b border-white/10 pb-6">Dasturga qarab narx o'zgarishi mumkin.</p>
+                    
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-400">check_circle</span>
+                            <span class="text-sm text-slate-300">Format: <strong class="text-white">Onlayn format</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-400">check_circle</span>
+                            <span class="text-sm text-slate-300">Davomiylik: <strong class="text-white">20 soat / 4 hafta</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-400">check_circle</span>
+                            <span class="text-sm text-slate-300">Daraja: <strong class="text-white">Hamma uchun</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-400">check_circle</span>
+                            <span class="text-sm text-slate-300">Sertifikat: <strong class="text-white">Beriladi</strong></span>
+                        </li>
+                    </ul>
+
+                    <button class="w-full py-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold transition-all shadow-lg shadow-purple-600/30 mb-4">Ro'yxatdan O'tish</button>
+                    <p class="text-center text-[10px] text-slate-500">14 kun ichida pulni qaytarib olish kafolati mavjud.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Homework | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:teacher_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Homework</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_homework' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Homework Assignments</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ homeworks|length }} assignment{% if homeworks|length != 1 %}s{% endif %}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        {% if selected_course %}
+        <a href="{% url 'homework:create' %}?course={{ selected_course.pk %}" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.85rem;text-decoration:none;">
+            <i class="fas fa-plus-circle"></i> Add Homework
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="glass-card" style="margin-bottom:24px;padding:16px 20px;">
+    <form method="GET" action="{% url 'dashboard:teacher_homework' %}" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <label for="courseSelect" style="font-weight:600;font-size:0.85rem;color:var(--text-secondary);"><i class="fas fa-book-open" style="margin-right:6px;"></i>Course:</label>
+        <select name="course" id="courseSelect" onchange="this.form.submit()" style="flex:1;min-width:200px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;cursor:pointer;">
+            <option value="">-- All courses --</option>
+            {% for course in courses %}
+            <option value="{{ course.pk }}" {% if selected_course.pk == course.pk %}selected{% endif %}>
+                {{ course.title }}
+            </option>
+            {% endfor %}
+        </select>
+        {% if selected_course %}
+        <a href="{% url 'dashboard:teacher_homework' %}" style="font-size:0.82rem;color:var(--text-muted);"><i class="fas fa-times"></i> Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if homeworks %}
+<div style="overflow-x:auto;">
+    <table class="homework-table" style="width:100%;border-collapse:separate;border-spacing:0;">
+        <thead>
+            <tr style="background:var(--surface-hover);">
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Title</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Lesson</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Due Date</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Submissions</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Pending</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for hw in homeworks %}
+            <tr style="border-bottom:1px solid var(--border);transition:background 0.12s;">
+                <td style="padding:14px 16px;font-size:0.88rem;font-weight:600;">{{ hw.title }}</td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);">{{ hw.lesson.title|default:"--" }}</td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);">
+                    {% if hw.due_date %}
+                    {{ hw.due_date|date:"M j, Y" }}
+                    {% if hw.is_overdue %}<span style="color:var(--danger);margin-left:4px;"><i class="fas fa-exclamation-circle"></i></span>{% endif %}
+                    {% else %}--{% endif %}
+                </td>
+                <td style="padding:14px 16px;text-align:center;font-weight:600;">{{ hw.submissions_count|default:"0" }}</td>
+                <td style="padding:14px 16px;text-align:center;">
+                    {% with pending=hw.pending_count|default:0 %}
+                    {% if pending > 0 %}
+                    <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(245,158,11,0.1);color:var(--warning);">
+                        <i class="fas fa-clock"></i> {{ pending }} pending
+                    </span>
+                    {% else %}
+                    <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(34,197,94,0.1);color:var(--success);">
+                        <i class="fas fa-check-circle"></i> All graded
+                    </span>
+                    {% endif %}
+                    {% endwith %}
+                </td>
+                <td style="padding:14px 16px;text-align:center;">
+                    <div style="display:flex;gap:6px;justify-content:center;">
+                        <a href="{% url 'homework:edit' hw.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'homework:submissions' hw.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                            <i class="fas fa-file-alt"></i> View
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-file-alt" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Homework Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto 20px;">
+        {% if selected_course %}No homework assigned for this course yet.{% else %}No homework assignments found across your courses.{% endif %}
+    </p>
+    {% if selected_course %}
+    <a href="{% url 'homework:create' %}?course={{ selected_course.pk %}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.9rem;text-decoration:none;">
+        <i class="fas fa-plus-circle"></i> Create Homework
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+.homework-table tbody tr:hover { background:var(--surface-hover); }
+@media (max-width:768px) {
+    .homework-table { font-size:0.82rem; }
+    .homework-table td, .homework-table th { padding:10px 10px !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Lessons | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Lessons</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_lessons' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Lessons</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">Select a course to view lessons</p>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-bottom:24px;padding:16px 20px;">
+    <form method="GET" action="{% url 'dashboard:student_lessons' %}" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <label for="enrollmentSelect" style="font-weight:600;font-size:0.85rem;color:var(--text-secondary);"><i class="fas fa-book-open" style="margin-right:6px;"></i>Course:</label>
+        <select name="enrollment" id="enrollmentSelect" onchange="this.form.submit()" style="flex:1;min-width:200px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;cursor:pointer;">
+            <option value="">-- Select a course --</option>
+            {% for enrollment in enrollments %}
+            <option value="{{ enrollment.pk }}" {% if selected_enrollment.pk == enrollment.pk %}selected{% endif %}>
+                {{ enrollment.course.title }}
+            </option>
+            {% endfor %}
+        </select>
+        {% if selected_enrollment %}
+        <a href="{% url 'dashboard:student_lessons' %}" style="font-size:0.82rem;color:var(--text-muted);"><i class="fas fa-times"></i> Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if selected_enrollment %}
+    {% regroup lessons by module as module_list %}
+
+    {% if module_list %}
+    <div style="display:flex;flex-direction:column;gap:20px;">
+        {% for module in module_list %}
+        <div class="glass-card" style="padding:0;overflow:hidden;">
+            <div style="padding:16px 20px;background:var(--surface-hover);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <h3 style="font-size:0.95rem;font-weight:700;"><i class="fas fa-folder-open" style="color:var(--accent);margin-right:8px;"></i>{{ module.grouper.title }}</h3>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">{{ module.list|length }} lesson{% if module.list|length != 1 %}s{% endif %}</p>
+                </div>
+                {% with completed=module.list|dictsortreversed:"is_completed" %}
+                {% with completed_count=module.list|dictsortreversed:"is_completed"|first %}
+                {% endwith %}
+                {% endwith %}
+            </div>
+            <div style="padding:8px 0;">
+                {% for lesson in module.list %}
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);{% if forloop.last %}border-bottom:none;{% endif %}transition:background 0.12s;">
+                    <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+                        {% if lesson.is_completed %}background:rgba(34,197,94,0.1);color:var(--success);
+                        {% else %}background:var(--surface-hover);color:var(--text-muted);{% endif %}">
+                        <i class="fas {% if lesson.is_completed %}fa-check-circle{% else %}fa-circle{% endif %}" style="font-size:0.9rem;"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.88rem;font-weight:600;">{{ lesson.title }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">
+                            {% if lesson.duration_minutes > 0 %}{{ lesson.duration_minutes }} min{% endif %}
+                            {% if lesson.video_url %} &middot; <i class="fas fa-video"></i> Video{% endif %}
+                        </div>
+                    </div>
+                    <a href="{% url 'lessons:detail' slug=lesson.slug %}" class="btn-lesson" style="padding:7px 16px;border-radius:6px;font-size:0.82rem;font-weight:600;text-decoration:none;white-space:nowrap;
+                        {% if lesson.is_completed %}background:var(--surface-hover);color:var(--text-secondary);border:1px solid var(--border);
+                        {% else %}background:var(--accent);color:#fff;{% endif %}">
+                        {% if lesson.is_completed %}<i class="fas fa-redo-alt" style="margin-right:4px;"></i>Review{% else %}<i class="fas fa-play" style="margin-right:4px;"></i>Start{% endif %}
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align:center;padding:48px 24px;">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+            <i class="fas fa-video-slash" style="font-size:1.5rem;color:var(--accent);"></i>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">No Lessons Available</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">This course has no published lessons yet. Check back later.</p>
+    </div>
+    {% endif %}
+
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-hand-pointer" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">Select a Course</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;">Choose a course from the dropdown above to view its lessons and start learning.</p>
+</div>
+{% endif %}
+
+<style>
+.btn-lesson:hover { opacity:0.85; transform:translateY(-1px); transition:all 0.15s; }
+.lesson-row:hover { background:var(--surface-hover); }
+@media (max-width:640px) {
+    #enrollmentSelect { min-width:100%; }
+}
+</style>
+{% endwith %}
+{% endblock %}

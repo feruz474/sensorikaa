@@ -1,0 +1,189 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Messages | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:teacher_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Messages</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_messages' %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+    <h1 style="font-size:1.4rem;font-weight:700;">Messages</h1>
+    <button onclick="showCompose()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-weight:600;font-size:0.85rem;cursor:pointer;">
+        <i class="fas fa-pen"></i> Compose
+    </button>
+</div>
+
+<div class="messages-layout" style="display:grid;grid-template-columns:380px 1fr;gap:24px;min-height:60vh;">
+    <div class="glass-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <input type="text" id="conversationSearch" placeholder="Search conversations..." style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;">
+        </div>
+        <div class="conversation-list" style="flex:1;overflow-y:auto;">
+            {% if conversations %}
+            {% for msg in conversations %}
+            <div class="conversation-item" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.12s;" onclick="selectConversation(this, {{ msg.sender.pk }})">
+                <div style="flex-shrink:0;">
+                    {% if msg.sender.avatar %}
+                    <img src="{{ msg.sender.avatar.url }}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                    {% else %}
+                    <div style="width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">
+                        {{ msg.sender.get_full_name|default:msg.sender.username|slice:":1"|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.88rem;font-weight:600;">{{ msg.sender.get_full_name|default:msg.sender.username }}</span>
+                        <span style="font-size:0.7rem;color:var(--text-muted);">{{ msg.sent_at|timesince }} ago</span>
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">
+                        {% if msg.sender == user %}<span style="color:var(--text-secondary);">You: </span>{% endif %}
+                        {{ msg.body|truncatechars:60 }}
+                    </div>
+                </div>
+                {% if not msg.is_read and msg.recipient == user %}
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;"></div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fas fa-envelope-open-text" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                <p style="font-size:0.85rem;">No conversations yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
+        <div class="message-thread" style="flex:1;display:flex;flex-direction:column;">
+            <div id="emptyThread" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:48px 24px;text-align:center;color:var(--text-muted);">
+                <i class="fas fa-comment-dots" style="font-size:3rem;margin-bottom:16px;color:var(--border);"></i>
+                <h3 style="font-size:1.1rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Select a Conversation</h3>
+                <p style="font-size:0.88rem;">Choose a conversation from the left panel or compose a new message.</p>
+            </div>
+
+            <div id="activeThread" style="display:none;flex-direction:column;height:100%;">
+                <div class="thread-header" style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+                    <div id="threadAvatar" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;flex-shrink:0;"></div>
+                    <div>
+                        <div id="threadName" style="font-weight:600;font-size:0.9rem;"></div>
+                        <div id="threadStatus" style="font-size:0.75rem;color:var(--text-muted);"></div>
+                    </div>
+                </div>
+                <div class="thread-messages" id="threadMessages" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;">
+                </div>
+                <div class="thread-compose" style="padding:14px 20px;border-top:1px solid var(--border);">
+                    <form id="messageForm" method="POST" action="{% url 'dashboard:teacher_messages' %}" style="display:flex;gap:8px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="recipient_id" id="recipientId">
+                        <input type="text" name="body" id="messageBody" placeholder="Type your message..." style="flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;">
+                        <button type="submit" style="padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-weight:600;font-size:0.85rem;cursor:pointer;">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="composeModal" style="display:none;position:fixed;inset:0;z-index:2000;background:var(--backdrop);align-items:center;justify-content:center;">
+    <div class="glass-card" style="width:100%;max-width:500px;margin:20px;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 style="font-size:1.1rem;font-weight:700;">New Message</h3>
+            <button onclick="hideCompose()" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" action="{% url 'dashboard:teacher_messages' %}">
+            {% csrf_token %}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Recipient</label>
+                <select name="recipient_id" required style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;">
+                    <option value="">-- Select recipient --</option>
+                    {% for msg in conversations %}
+                    <option value="{{ msg.sender.pk }}">{{ msg.sender.get_full_name|default:msg.sender.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Message</label>
+                <textarea name="body" rows="4" required style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" onclick="hideCompose()" style="padding:10px 20px;border-radius:8px;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);font-weight:600;cursor:pointer;">Cancel</button>
+                <button type="submit" style="padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-weight:600;cursor:pointer;"><i class="fas fa-paper-plane" style="margin-right:6px;"></i> Send</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+var conversations = [
+    {% for msg in conversations %}
+    { id: {{ msg.sender.pk }}, name: '{{ msg.sender.get_full_name|default:msg.sender.username|escapejs }}', body: '{{ msg.body|escapejs }}', sent_at: '{{ msg.sent_at|timesince }} ago', is_mine: {% if msg.sender == user %}true{% else %}false{% endif %} },
+    {% endfor %}
+];
+
+function selectConversation(el, userId) {
+    document.getElementById('emptyThread').style.display = 'none';
+    document.getElementById('activeThread').style.display = 'flex';
+    document.getElementById('recipientId').value = userId;
+    var msgs = conversations.filter(function(m) { return m.id === userId; });
+    var first = msgs[0];
+    if (first) {
+        document.getElementById('threadName').textContent = first.name;
+        document.getElementById('threadStatus').textContent = 'Last message ' + first.sent_at;
+        var initials = first.name.charAt(0).toUpperCase();
+        document.getElementById('threadAvatar').innerHTML = '<span style="font-size:0.8rem;">' + initials + '</span>';
+    }
+    var container = document.getElementById('threadMessages');
+    container.innerHTML = '';
+    msgs.forEach(function(m) {
+        var div = document.createElement('div');
+        div.style.cssText = 'max-width:75%;padding:10px 14px;border-radius:12px;font-size:0.85rem;line-height:1.4;word-wrap:break-word;';
+        if (m.is_mine) {
+            div.style.background = 'var(--accent)';
+            div.style.color = '#fff';
+            div.style.alignSelf = 'flex-end';
+            div.style.borderBottomRightRadius = '4px';
+        } else {
+            div.style.background = 'var(--surface-hover)';
+            div.style.color = 'var(--text)';
+            div.style.alignSelf = 'flex-start';
+            div.style.borderBottomLeftRadius = '4px';
+        }
+        div.textContent = m.body;
+        container.appendChild(div);
+    });
+    container.scrollTop = container.scrollHeight;
+    document.querySelectorAll('.conversation-item').forEach(function(item) { item.style.background = ''; });
+    if (el) el.style.background = 'var(--surface-hover)';
+}
+
+function showCompose() { document.getElementById('composeModal').style.display = 'flex'; }
+function hideCompose() { document.getElementById('composeModal').style.display = 'none'; }
+
+document.getElementById('composeModal').addEventListener('click', function(e) {
+    if (e.target === this) hideCompose();
+});
+</script>
+
+<style>
+.conversation-item:hover { background:var(--surface-hover); }
+.messages-layout { max-height:calc(100vh - 200px); }
+.conversation-list::-webkit-scrollbar, .thread-messages::-webkit-scrollbar { width:4px; }
+.conversation-list::-webkit-scrollbar-thumb, .thread-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+@media (max-width:900px) {
+    .messages-layout { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Tests &amp; Quizzes | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:teacher_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Tests</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_tests' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Tests &amp; Quizzes</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ quizzes|length }} quiz{% if quizzes|length != 1 %}zes{% endif %} total</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        {% if selected_course %}
+        <a href="{% url 'quizzes:create' %}?course={{ selected_course.pk %}" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.85rem;text-decoration:none;">
+            <i class="fas fa-plus-circle"></i> Create Quiz
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="glass-card" style="margin-bottom:24px;padding:16px 20px;">
+    <form method="GET" action="{% url 'dashboard:teacher_tests' %}" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <label for="courseSelect" style="font-weight:600;font-size:0.85rem;color:var(--text-secondary);"><i class="fas fa-book-open" style="margin-right:6px;"></i>Course:</label>
+        <select name="course" id="courseSelect" onchange="this.form.submit()" style="flex:1;min-width:200px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;cursor:pointer;">
+            <option value="">-- All courses --</option>
+            {% for course in courses %}
+            <option value="{{ course.pk }}" {% if selected_course.pk == course.pk %}selected{% endif %}>
+                {{ course.title }}
+            </option>
+            {% endfor %}
+        </select>
+        {% if selected_course %}
+        <a href="{% url 'dashboard:teacher_tests' %}" style="font-size:0.82rem;color:var(--text-muted);"><i class="fas fa-times"></i> Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if quizzes %}
+<div style="overflow-x:auto;">
+    <table class="quizzes-table" style="width:100%;border-collapse:separate;border-spacing:0;">
+        <thead>
+            <tr style="background:var(--surface-hover);">
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Title</th>
+                <th style="padding:12px 16px;text-align:left;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Lesson</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Questions</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Attempts</th>
+                <th style="padding:12px 16px;text-align:center;font-size:0.82rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quiz in quizzes %}
+            <tr style="border-bottom:1px solid var(--border);transition:background 0.12s;">
+                <td style="padding:14px 16px;font-size:0.88rem;font-weight:600;">{{ quiz.title }}</td>
+                <td style="padding:14px 16px;font-size:0.82rem;color:var(--text-secondary);">{{ quiz.lesson.title|default:"--" }}</td>
+                <td style="padding:14px 16px;text-align:center;font-weight:600;">{{ quiz.question_count|default:"0" }}</td>
+                <td style="padding:14px 16px;text-align:center;font-weight:600;">{{ quiz.attempts_count|default:"0" }}</td>
+                <td style="padding:14px 16px;text-align:center;">
+                    <div style="display:flex;gap:6px;justify-content:center;">
+                        <a href="{% url 'quizzes:edit' quiz.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'quizzes:results' quiz.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                            <i class="fas fa-chart-bar"></i> Results
+                        </a>
+                        <a href="{% url 'quizzes:preview' quiz.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-pencil-alt" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Quizzes Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto 20px;">
+        {% if selected_course %}No quizzes created for this course yet.{% else %}No quizzes found across your courses.{% endif %}
+    </p>
+    {% if selected_course %}
+    <a href="{% url 'quizzes:create' %}?course={{ selected_course.pk %}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.9rem;text-decoration:none;">
+        <i class="fas fa-plus-circle"></i> Create Quiz
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+.quizzes-table tbody tr:hover { background:var(--surface-hover); }
+@media (max-width:768px) {
+    .quizzes-table { font-size:0.82rem; }
+    .quizzes-table td, .quizzes-table th { padding:10px 10px !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

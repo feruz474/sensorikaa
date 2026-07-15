@@ -1,0 +1,13 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard — AI Academy{% endblock %}
+
+{% block dashboard_content %}
+    {% block teacher_content %}{% endblock %}
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    {% block teacher_extra_scripts %}{% endblock %}
+{% endblock %}

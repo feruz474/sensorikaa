@@ -1,0 +1,96 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Downloads | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Downloads</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_downloads' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Downloads</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ media_files|length }} file{% if media_files|length != 1 %}s{% endif %} available</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="fileTypeFilter" onchange="filterFiles()" style="padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;cursor:pointer;">
+            <option value="all">All Types</option>
+            <option value="pdf">PDF</option>
+            <option value="video">Video</option>
+            <option value="image">Image</option>
+            <option value="document">Document</option>
+            <option value="archive">Archive</option>
+            <option value="other">Other</option>
+        </select>
+        <input type="text" id="fileSearch" placeholder="Search files..." style="padding:9px 14px 9px 36px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;width:200px;font-family:inherit;">
+    </div>
+</div>
+
+{% if media_files %}
+<div class="files-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+    {% for file in media_files %}
+    {% with ext=file.file.name|lower %}
+    <div class="file-card glass-card file-item" style="display:flex;align-items:center;gap:16px;padding:16px 20px;" data-type="{% if '.pdf' in ext %}pdf{% elif '.mp4' in ext or '.avi' in ext or '.mov' in ext or '.mkv' in ext %}video{% elif '.jpg' in ext or '.jpeg' in ext or '.png' in ext or '.gif' in ext or '.webp' in ext %}image{% elif '.doc' in ext or '.docx' in ext or '.txt' in ext or '.ppt' in ext %}document{% elif '.zip' in ext or '.rar' in ext or '.7z' in ext or '.tar' in ext %}archive{% else %}other{% endif %}">
+        <div style="width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(99,102,241,0.1);color:var(--accent);font-size:1.2rem;">
+            {% if '.pdf' in ext %}<i class="fas fa-file-pdf" style="color:var(--danger);"></i>
+            {% elif '.mp4' in ext or '.avi' in ext or '.mov' in ext or '.mkv' in ext %}<i class="fas fa-file-video" style="color:var(--accent);"></i>
+            {% elif '.jpg' in ext or '.jpeg' in ext or '.png' in ext or '.gif' in ext or '.webp' in ext %}<i class="fas fa-file-image" style="color:var(--success);"></i>
+            {% elif '.doc' in ext or '.docx' in ext or '.txt' in ext or '.ppt' in ext %}<i class="fas fa-file-alt" style="color:var(--warning);"></i>
+            {% elif '.zip' in ext or '.rar' in ext or '.7z' in ext or '.tar' in ext %}<i class="fas fa-file-archive" style="color:var(--text-secondary);"></i>
+            {% else %}<i class="fas fa-file"></i>{% endif %}
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:0.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" class="file-name">{{ file.title }}</div>
+            {% if file.description %}
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ file.description }}</div>
+            {% endif %}
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">{{ file.uploaded_at|date:"M j, Y" }}</div>
+        </div>
+        <a href="{{ file.file.url }}" class="btn-download-file" style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--surface-hover);color:var(--accent);border:1px solid var(--border);text-decoration:none;flex-shrink:0;transition:all 0.15s;">
+            <i class="fas fa-download"></i>
+        </a>
+    </div>
+    {% endwith %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-download" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Files Available</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto;">Course materials and downloadable resources will appear here once they are uploaded.</p>
+</div>
+{% endif %}
+
+<script>
+function filterFiles() {
+    var typeFilter = document.getElementById('fileTypeFilter').value;
+    var searchQuery = document.getElementById('fileSearch').value.toLowerCase().trim();
+    document.querySelectorAll('.file-item').forEach(function(item) {
+        var itemType = item.getAttribute('data-type');
+        var itemName = item.querySelector('.file-name').textContent.toLowerCase();
+        var typeMatch = typeFilter === 'all' || itemType === typeFilter;
+        var searchMatch = searchQuery === '' || itemName.indexOf(searchQuery) !== -1;
+        item.style.display = typeMatch && searchMatch ? '' : 'none';
+    });
+}
+document.getElementById('fileSearch').addEventListener('keyup', filterFiles);
+</script>
+
+<style>
+.btn-download-file:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.file-card:hover { border-color:var(--accent); transition:border-color 0.15s; }
+@media (max-width:640px) {
+    .files-grid { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Tests &amp; Quizzes | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Tests</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_tests' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Tests &amp; Quizzes</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ attempts|length }} attempt{% if attempts|length != 1 %}s{% endif %} recorded</p>
+    </div>
+</div>
+
+{% if attempts %}
+<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;">
+        <div style="position:relative;width:120px;height:120px;margin-bottom:16px;">
+            <svg viewBox="0 0 36 36" style="width:120px;height:120px;transform:rotate(-90deg);">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="100, 100"/>
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--success)" stroke-width="3" stroke-dasharray="75, 25" stroke-linecap="round"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <span style="font-size:1.8rem;font-weight:800;color:var(--success);">0</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">Passed</span>
+            </div>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">{{ attempts|length }} total attempt{% if attempts|length != 1 %}s{% endif %}</p>
+    </div>
+    <div class="glass-card" style="padding:32px;">
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:16px;">Performance Summary</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;background:var(--surface-hover);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Total Attempts</span>
+                <span style="font-weight:700;">{{ attempts|length }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;background:var(--surface-hover);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Passed</span>
+                <span style="font-weight:700;color:var(--success);">{{ attempts|dictsortreversed:"passed"|first|default:"0" }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;background:var(--surface-hover);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Failed</span>
+                <span style="font-weight:700;color:var(--danger);">{{ attempts|length }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tests-list" style="display:flex;flex-direction:column;gap:16px;">
+    {% for attempt in attempts %}
+    <div class="glass-card attempt-card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;{% if not forloop.last %}margin-bottom:0;{% endif %}">
+        <div style="width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(99,102,241,0.1);color:var(--accent);">
+            <i class="fas fa-pencil-alt"></i>
+        </div>
+        <div style="flex:1;min-width:150px;">
+            <div style="font-size:0.9rem;font-weight:600;">{{ attempt.quiz.title }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">
+                {{ attempt.quiz.lesson.module.course.title }} &middot; Attempt #{{ attempt.attempt_number }}
+            </div>
+        </div>
+        <div style="text-align:center;min-width:80px;">
+            <div style="font-size:1.2rem;font-weight:800;{% if attempt.passed %}color:var(--success);{% else %}color:var(--danger);{% endif %}">{{ attempt.score }}%</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);">Score</div>
+        </div>
+        <div>
+            {% if attempt.passed %}
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:0.78rem;font-weight:600;background:rgba(34,197,94,0.1);color:var(--success);">
+                <i class="fas fa-check-circle"></i> Passed
+            </span>
+            {% else %}
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:0.78rem;font-weight:600;background:rgba(239,68,68,0.1);color:var(--danger);">
+                <i class="fas fa-times-circle"></i> Failed
+            </span>
+            {% endif %}
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">{{ attempt.completed_at|default:attempt.started_at|date:"M j, Y" }}</div>
+        <div>
+            <a href="{% url 'tests_app:result' attempt.pk %}" class="btn-review" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:0.82rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;">
+                <i class="fas fa-eye"></i> Review
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-pencil-alt" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Quiz Attempts Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto 20px;">Complete lessons and take quizzes to track your knowledge here.</p>
+    <a href="{% url 'dashboard:student_lessons' %}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.9rem;text-decoration:none;">
+        <i class="fas fa-play-circle"></i> Start Learning
+    </a>
+</div>
+{% endif %}
+
+<style>
+.attempt-card:hover { border-color:var(--accent); transition:border-color 0.15s; }
+.btn-review:hover { opacity:0.9; }
+@media (max-width:768px) {
+    .row { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

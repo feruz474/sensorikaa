@@ -1,0 +1,225 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Testimonials — AI Academy{% endblock %}
+
+{% block breadcrumb_current %}Testimonials{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='admin_testimonials' %}
+
+<div class="testimonials-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Testimonials</h1>
+            <p class="page-subtitle">Manage student testimonials</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('addTestimonialModal').classList.add('open')">
+                <i class="fas fa-plus"></i> Add Testimonial
+            </button>
+        </div>
+    </div>
+
+    <div class="testimonials-grid">
+        {% for testimonial in testimonials %}
+        <div class="testimonial-card glass-card">
+            <div class="testimonial-header">
+                <div class="testimonial-avatar">
+                    {% if testimonial.avatar %}
+                    <img src="{{ testimonial.avatar.url }}" alt="">
+                    {% else %}
+                    <span class="avatar-initials">{{ testimonial.student_name|slice:":1"|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="testimonial-meta">
+                    <span class="testimonial-name">{{ testimonial.student_name }}</span>
+                    <span class="testimonial-role">{{ testimonial.student_role|default:"Student" }}</span>
+                </div>
+                <div class="testimonial-status">
+                    {% if testimonial.is_published %}
+                    <span class="status-badge status-published">Published</span>
+                    {% else %}
+                    <span class="status-badge status-draft">Draft</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="testimonial-rating">
+                {% for i in "12345"|make_list %}
+                <i class="fas fa-star{% if forloop.counter > testimonial.rating %}star-empty{% endif %}"></i>
+                {% endfor %}
+            </div>
+            <p class="testimonial-content">{{ testimonial.content|truncatewords:30 }}</p>
+            <div class="testimonial-actions">
+                <button class="btn-icon btn-edit" title="Edit" onclick="editTestimonial({{ testimonial.pk }})"><i class="fas fa-edit"></i></button>
+                <form method="POST" action="{% url 'dashboard:admin_testimonials' %}" style="display:inline;" onsubmit="return confirm('Delete this testimonial?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="testimonial_id" value="{{ testimonial.pk }}">
+                    <button type="submit" class="btn-icon btn-delete" title="Delete"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">No testimonials yet.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add/Edit Testimonial Modal -->
+<div class="modal" id="addTestimonialModal">
+    <div class="modal-backdrop" onclick="this.parentElement.classList.remove('open')"></div>
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3 id="testimonialModalTitle"><i class="fas fa-star"></i> Add Testimonial</h3>
+            <button class="modal-close" onclick="document.getElementById('addTestimonialModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" action="{% url 'dashboard:admin_testimonials' %}" id="testimonialForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="testimonialAction" value="add">
+            <input type="hidden" name="testimonial_id" id="testimonialId" value="">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" name="student_name" required placeholder="Enter name..." class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="studentRole">Role / Title</label>
+                    <input type="text" id="studentRole" name="student_role" placeholder="e.g. AI Engineer" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="testimonialContent">Content</label>
+                    <textarea id="testimonialContent" name="content" required rows="4" placeholder="Enter testimonial..." class="form-control"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="testimonialRating">Rating (1-5)</label>
+                        <input type="number" id="testimonialRating" name="rating" min="1" max="5" value="5" class="form-control" style="width:100px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="testimonialAvatar">Avatar (optional)</label>
+                        <input type="file" id="testimonialAvatar" name="avatar" accept="image/*" class="form-control-file">
+                    </div>
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="is_published" checked>
+                        <span>Published</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addTestimonialModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.testimonials-page { display: flex; flex-direction: column; gap: 20px; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.page-title { font-size: 1.5rem; font-weight: 700; }
+.page-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+.btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+.testimonial-card { padding: 20px; }
+.testimonial-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.testimonial-avatar {
+    width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+}
+.testimonial-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-initials {
+    width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-size: 1.1rem; font-weight: 700;
+}
+.testimonial-meta { flex: 1; display: flex; flex-direction: column; }
+.testimonial-name { font-weight: 600; font-size: 0.95rem; }
+.testimonial-role { font-size: 0.8rem; color: var(--text-muted); }
+
+.status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.status-published { background: rgba(34,197,94,0.12); color: #22c55e; }
+.status-draft { background: rgba(239,68,68,0.12); color: #ef4444; }
+
+.testimonial-rating { margin-bottom: 8px; }
+.testimonial-rating i { color: #f59e0b; font-size: 0.85rem; }
+.testimonial-rating .star-empty { color: var(--border); }
+
+.testimonial-content { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
+
+.testimonial-actions { display: flex; gap: 4px; padding-top: 8px; border-top: 1px solid var(--border); }
+.btn-icon {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; border: none; cursor: pointer; font-size: 0.85rem; transition: all 0.12s;
+    color: var(--text-secondary); background: transparent;
+}
+.btn-edit:hover { background: rgba(245,158,11,0.1); color: #f59e0b; }
+.btn-delete:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+
+.empty-state { text-align: center; padding: 48px; color: var(--text-muted); font-size: 0.9rem; grid-column: 1 / -1; }
+
+/* Modal */
+.modal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; }
+.modal.open { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: var(--backdrop); }
+.modal-content {
+    position: relative; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    margin: 20px;
+}
+.modal-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.modal-header h3 { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.modal-header h3 i { color: var(--accent); }
+.modal-close {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: var(--surface-hover); color: var(--text-secondary); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+}
+.modal-close:hover { background: var(--danger); color: #fff; }
+.modal-body { display: flex; flex-direction: column; gap: 16px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+.form-group { }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+.form-control {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 0.88rem;
+    font-family: inherit; transition: border-color 0.15s; outline: none;
+}
+.form-control:focus { border-color: var(--accent); }
+textarea.form-control { resize: vertical; min-height: 80px; }
+.form-control-file { font-size: 0.85rem; padding: 6px 0; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.checkbox-group { margin-bottom: 0; }
+.checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.88rem; }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+
+<script>
+function editTestimonial(id) {
+    document.getElementById('testimonialAction').value = 'edit';
+    document.getElementById('testimonialId').value = id;
+    document.getElementById('testimonialModalTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Testimonial';
+    document.getElementById('addTestimonialModal').classList.add('open');
+}
+</script>
+
+{% endwith %}
+{% endblock %}

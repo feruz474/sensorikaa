@@ -1,0 +1,1563 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Academy — Master Artificial Intelligence{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --gradient-hero: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    }
+
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: var(--gradient-hero);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+    }
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 1;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    .hero-title {
+        font-size: clamp(2.5rem, 6vw, 4.5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        background: linear-gradient(90deg, #fff, #a78bfa, #f472b6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    .hero-sub {
+        font-size: clamp(1rem, 2vw, 1.25rem);
+        color: rgba(255,255,255,0.85);
+    }
+    .hero-stats-bar {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 16px;
+        padding: 1.25rem;
+    }
+    .hero-stat-item h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+    .hero-stat-item p {
+        font-size: 0.8rem;
+        opacity: 0.75;
+        margin-bottom: 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Floating 3D shapes */
+    .floating-shape {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.15;
+        z-index: 1;
+        animation: float 6s ease-in-out infinite;
+    }
+    .floating-shape:nth-child(1) {
+        width: 300px; height: 300px;
+        background: var(--gradient-1);
+        top: 10%; left: 5%;
+        animation-delay: 0s;
+    }
+    .floating-shape:nth-child(2) {
+        width: 200px; height: 200px;
+        background: var(--gradient-2);
+        top: 60%; right: 10%;
+        animation-delay: 2s;
+    }
+    .floating-shape:nth-child(3) {
+        width: 150px; height: 150px;
+        background: var(--gradient-3);
+        bottom: 20%; left: 40%;
+        animation-delay: 4s;
+    }
+    .floating-shape:nth-child(4) {
+        width: 80px; height: 80px;
+        background: #fff;
+        top: 30%; right: 30%;
+        animation-delay: 1s;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+        50% { transform: translateY(-30px) rotate(180deg) scale(1.1); }
+    }
+
+    /* Decorative blobs */
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.3;
+        z-index: 0;
+    }
+    .blob-1 {
+        width: 400px; height: 400px;
+        background: #667eea;
+        top: -100px; right: -100px;
+        animation: blobPulse 8s ease-in-out infinite;
+    }
+    .blob-2 {
+        width: 350px; height: 350px;
+        background: #f093fb;
+        bottom: -100px; left: -100px;
+        animation: blobPulse 8s ease-in-out infinite 4s;
+    }
+    @keyframes blobPulse {
+        0%, 100% { transform: scale(1); opacity: 0.3; }
+        50% { transform: scale(1.3); opacity: 0.5; }
+    }
+
+    /* Section titles */
+    .section-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .section-title-underline {
+        display: inline-block;
+        position: relative;
+    }
+    .section-title-underline::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--gradient-1);
+    }
+
+    /* About */
+    .about-image-placeholder {
+        width: 100%;
+        height: 400px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: rgba(255,255,255,0.8);
+    }
+    .key-point-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .key-point-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Glassmorphism cards */
+    .glass-card {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 20px;
+        padding: 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    .glass-card .card-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    /* Stats section */
+    .stats-section {
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        position: relative;
+        overflow: hidden;
+    }
+    .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(255,255,255,0.5);
+        border-radius: 50%;
+        animation: particleFloat 10s infinite linear;
+    }
+    @keyframes particleFloat {
+        0% { transform: translateY(100vh) scale(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+    .stat-card {
+        text-align: center;
+        padding: 2rem;
+    }
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: var(--gradient-3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .stat-label {
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.7);
+    }
+
+    /* Course cards */
+    .course-card {
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .course-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .course-img-placeholder {
+        width: 100%;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: rgba(255,255,255,0.8);
+    }
+    .course-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .filter-btn {
+        border: 2px solid transparent;
+        border-radius: 50px;
+        padding: 8px 24px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: transparent;
+    }
+    .filter-btn.active {
+        border-color: #667eea;
+        background: rgba(102,126,234,0.1);
+    }
+
+    /* Roadmap */
+    .roadmap-timeline {
+        position: relative;
+    }
+    .roadmap-timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    .roadmap-item {
+        position: relative;
+        margin-bottom: 3rem;
+    }
+    .roadmap-item-content {
+        width: 45%;
+        padding: 1.5rem;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: transform 0.3s ease;
+    }
+    .roadmap-item-content:hover {
+        transform: scale(1.02);
+    }
+    .roadmap-item:nth-child(odd) .roadmap-item-content {
+        margin-left: auto;
+    }
+    .roadmap-dot {
+        position: absolute;
+        left: 50%;
+        top: 1.5rem;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 4px solid #302b63;
+        z-index: 2;
+    }
+    .roadmap-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    /* Teacher cards */
+    .teacher-card {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .teacher-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+    }
+    .teacher-avatar-placeholder {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+    .teacher-social a {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 4px;
+        transition: background 0.3s ease;
+        color: rgba(255,255,255,0.6);
+    }
+    .teacher-social a:hover {
+        background: rgba(102,126,234,0.2);
+        color: #667eea;
+    }
+
+    /* Project cards */
+    .project-card {
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .project-card:hover {
+        transform: translateY(-4px);
+    }
+    .project-img-placeholder {
+        width: 100%;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: rgba(255,255,255,0.7);
+    }
+
+    /* Testimonials carousel */
+    .testimonial-card {
+        padding: 2rem;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        min-height: 280px;
+    }
+    .testimonial-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    .testimonial-carousel {
+        overflow: hidden;
+    }
+    .testimonial-track {
+        display: flex;
+        transition: transform 0.5s ease;
+    }
+    .testimonial-slide {
+        min-width: 100%;
+        padding: 0 0.5rem;
+    }
+    .carousel-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: inherit;
+    }
+    .carousel-btn:hover {
+        background: rgba(102,126,234,0.2);
+        border-color: #667eea;
+    }
+    .carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.2);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        padding: 0;
+    }
+    .carousel-dot.active {
+        background: #667eea;
+        width: 28px;
+        border-radius: 5px;
+    }
+
+    /* Pricing */
+    .pricing-card {
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.04);
+        backdrop-filter: blur(8px);
+        position: relative;
+    }
+    .pricing-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .pricing-card.popular {
+        border-color: #667eea;
+        background: rgba(102,126,234,0.08);
+        transform: scale(1.03);
+    }
+    .pricing-card.popular:hover {
+        transform: scale(1.03) translateY(-8px);
+    }
+    .popular-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--gradient-1);
+        padding: 4px 20px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .pricing-price {
+        font-size: 3rem;
+        font-weight: 800;
+    }
+    .pricing-price .currency {
+        font-size: 1.5rem;
+        vertical-align: super;
+    }
+    .pricing-price .period {
+        font-size: 1rem;
+        font-weight: 400;
+        color: rgba(255,255,255,0.5);
+    }
+    .pricing-feature {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .pricing-feature i {
+        color: #4ade80;
+    }
+    .pricing-toggle {
+        display: inline-flex;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50px;
+        padding: 4px;
+    }
+    .pricing-toggle button {
+        border: none;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: transparent;
+        color: inherit;
+    }
+    .pricing-toggle button.active {
+        background: #667eea;
+        color: white;
+    }
+
+    /* FAQ accordion */
+    .faq-item {
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.02);
+    }
+    .faq-question {
+        padding: 1.25rem 1.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 500;
+        transition: background 0.3s ease;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        color: inherit;
+    }
+    .faq-question:hover {
+        background: rgba(255,255,255,0.04);
+    }
+    .faq-question i {
+        transition: transform 0.3s ease;
+    }
+    .faq-question.open i {
+        transform: rotate(180deg);
+    }
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+        padding: 0 1.5rem;
+    }
+    .faq-answer.open {
+        max-height: 500px;
+        padding: 0 1.5rem 1.25rem;
+    }
+
+    /* Contact */
+    .contact-info-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        margin-bottom: 1rem;
+    }
+    .contact-info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .map-placeholder {
+        width: 100%;
+        height: 300px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: rgba(255,255,255,0.5);
+        overflow: hidden;
+    }
+    .map-grid {
+        display: grid;
+        grid-template-columns: repeat(20, 1fr);
+        gap: 2px;
+        opacity: 0.3;
+    }
+    .map-grid span {
+        width: 100%;
+        aspect-ratio: 1;
+        background: rgba(255,255,255,0.2);
+        border-radius: 2px;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .roadmap-timeline::before { left: 20px; }
+        .roadmap-item-content { width: calc(100% - 50px); margin-left: 50px !important; }
+        .roadmap-dot { left: 20px; }
+        .pricing-card.popular { transform: scale(1); }
+        .pricing-card.popular:hover { transform: translateY(-8px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ==================== HERO SECTION ==================== -->
+<section id="hero" class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+
+    <div class="container hero-content">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-8 mx-auto text-center text-white">
+                <span class="badge bg-white bg-opacity-10 text-white px-4 py-2 rounded-pill mb-4 fs-6" data-aos="fade-down">
+                    <i class="fas fa-sparkles me-2"></i>Welcome to the Future of Learning
+                </span>
+                <h1 class="hero-title mb-4" data-aos="fade-up" data-aos-delay="100">
+                    Master Artificial Intelligence
+                </h1>
+                <p class="hero-sub fs-4 mb-5" data-aos="fade-up" data-aos-delay="200">
+                    Learn from industry experts and build real-world AI projects
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center mb-5" data-aos="fade-up" data-aos-delay="300">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-semibold">
+                        <i class="fas fa-rocket me-2"></i>Get Started
+                    </a>
+                    <a href="#courses" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill fw-semibold">
+                        <i class="fas fa-book me-2"></i>Explore Courses
+                    </a>
+                </div>
+                <div class="hero-stats-bar" data-aos="fade-up" data-aos-delay="400">
+                    <div class="row g-3">
+                        <div class="col-6 col-lg-3">
+                            <div class="hero-stat-item">
+                                <h3>{{ student_count }}+</h3>
+                                <p>Students</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="hero-stat-item">
+                                <h3>{{ course_count }}+</h3>
+                                <p>Courses</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="hero-stat-item">
+                                <h3>{{ teacher_count }}+</h3>
+                                <p>Teachers</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="hero-stat-item">
+                                <h3>{{ graduate_count }}+</h3>
+                                <p>Graduates</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== ABOUT SECTION ==================== -->
+<section id="about" class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">About Us</span>
+            <h2 class="section-title section-title-underline">Why AI Academy?</h2>
+        </div>
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <p class="fs-5 mb-4">
+                    At <strong>AI Academy</strong>, we believe artificial intelligence is the most transformative technology of our time. Our mission is to make AI education accessible, practical, and career-focused for learners worldwide.
+                </p>
+                <div class="row g-3 mt-4">
+                    <div class="col-sm-6">
+                        <div class="key-point-item">
+                            <div class="key-point-icon" style="background: rgba(102,126,234,0.15); color: #667eea;">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Expert Teachers</h6>
+                                <p class="small mb-0" style="opacity:0.7;">Learn from industry professionals with years of real-world experience.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="key-point-item">
+                            <div class="key-point-icon" style="background: rgba(52,211,153,0.15); color: #34d399;">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Practical Learning</h6>
+                                <p class="small mb-0" style="opacity:0.7;">Build real projects and a portfolio that speaks louder than a certificate.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="key-point-item">
+                            <div class="key-point-icon" style="background: rgba(251,146,60,0.15); color: #fb923c;">
+                                <i class="fas fa-briefcase"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Career Support</h6>
+                                <p class="small mb-0" style="opacity:0.7;">Resume reviews, interview prep, and job placement assistance.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="key-point-item">
+                            <div class="key-point-icon" style="background: rgba(244,114,182,0.15); color: #f472b6;">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Modern Curriculum</h6>
+                                <p class="small mb-0" style="opacity:0.7;">Constantly updated to match the latest industry trends and tools.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="about-image-placeholder">
+                    <i class="fas fa-robot"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== WHY CHOOSE US ==================== -->
+<section id="why-choose-us" class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Why Choose Us</span>
+            <h2 class="section-title section-title-underline">Why Choose AI Academy?</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card h-100 text-center">
+                    <div class="card-icon mx-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-book-open text-white"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Industry-Relevant Curriculum</h5>
+                    <p style="opacity:0.75;">Our courses are designed in collaboration with industry leaders to ensure you learn what employers actually need.</p>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card h-100 text-center">
+                    <div class="card-icon mx-auto" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-project-diagram text-white"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Hands-On Projects</h5>
+                    <p style="opacity:0.75;">Theory meets practice. Build production-ready AI projects that become the foundation of your portfolio.</p>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="glass-card h-100 text-center">
+                    <div class="card-icon mx-auto" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-user-graduate text-white"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Career Guidance</h5>
+                    <p style="opacity:0.75;">From resume workshops to mock interviews — we stay with you until you land your dream AI role.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== STATISTICS ==================== -->
+<section id="statistics" class="stats-section py-5">
+    <div class="container py-5 position-relative" style="z-index: 1;">
+        <div class="text-center mb-5 text-white" data-aos="fade-up">
+            <h2 class="section-title section-title-underline text-white">AI Academy by the Numbers</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="{{ student_count }}">0</span>+
+                    </div>
+                    <div class="stat-label mt-2">Students</div>
+                    <p class="small mt-2" style="color: rgba(255,255,255,0.5);">Enrolled worldwide</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="{{ course_count }}">0</span>+
+                    </div>
+                    <div class="stat-label mt-2">Courses</div>
+                    <p class="small mt-2" style="color: rgba(255,255,255,0.5);">Expert-crafted curricula</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="{{ teacher_count }}">0</span>+
+                    </div>
+                    <div class="stat-label mt-2">Teachers</div>
+                    <p class="small mt-2" style="color: rgba(255,255,255,0.5);">Industry professionals</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="400">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="{{ graduate_count }}">0</span>+
+                    </div>
+                    <div class="stat-label mt-2">Graduates</div>
+                    <p class="small mt-2" style="color: rgba(255,255,255,0.5);">And counting</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== COURSES ==================== -->
+<section id="courses" class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Our Courses</span>
+            <h2 class="section-title section-title-underline">Our Popular Courses</h2>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-5" data-aos="fade-up" data-aos-delay="100">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="beginner">Beginner</button>
+            <button class="filter-btn" data-filter="intermediate">Intermediate</button>
+            <button class="filter-btn" data-filter="advanced">Advanced</button>
+        </div>
+
+        <div class="row g-4" id="courseGrid">
+            {% for course in featured_courses %}
+            <div class="col-lg-4 col-md-6 course-item" data-difficulty="{{ course.difficulty }}" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'100' }}">
+                <div class="card course-card h-100">
+                    <div class="position-relative">
+                        {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height:200px; object-fit:cover;">
+                        {% else %}
+                        <div class="course-img-placeholder" style="background: linear-gradient(135deg, hsl({{ forloop.counter|add:'200' }}, 70%, 50%), hsl({{ forloop.counter|add:'260' }}, 60%, 40%));">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        {% endif %}
+                        <span class="course-badge badge bg-{% if course.difficulty == 'beginner' %}success{% elif course.difficulty == 'intermediate' %}warning text-dark{% else %}danger{% endif %}">
+                            {{ course.get_difficulty_display }}
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="text-muted small mb-1">
+                            <i class="fas fa-folder me-1"></i>{{ course.category.name }}
+                        </p>
+                        <h5 class="card-title fw-bold mb-2">{{ course.title }}</h5>
+                        <p class="small mb-2" style="opacity:0.75;">
+                            <i class="fas fa-user-tie me-1"></i>{{ course.teacher.get_full_name|default:course.teacher.username }}
+                        </p>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            {% with full=course.rating|stringformat:"s"|first %}
+                            {% for i in "12345"|make_list %}
+                            <i class="fas fa-star{% if forloop.counter <= course.rating|floatformat:0|add:'0' %} text-warning{% else %} text-muted{% endif %}" style="font-size:0.8rem;"></i>
+                            {% endfor %}
+                            {% endwith %}
+                            <span class="small" style="opacity:0.6;">({{ course.rating }})</span>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    {% if course.discount_price %}
+                                    <span class="h5 fw-bold text-primary mb-0">${{ course.discount_price }}</span>
+                                    <span class="text-muted text-decoration-line-through small ms-1">${{ course.price }}</span>
+                                    {% else %}
+                                    <span class="h5 fw-bold text-primary mb-0">
+                                        {% if course.price == 0 %}Free{% else %}${{ course.price }}{% endif %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <small style="opacity:0.6;">
+                                    <i class="far fa-clock me-1"></i>{{ course.duration_weeks }} weeks
+                                </small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small style="opacity:0.6;">
+                                    <i class="fas fa-user-graduate me-1"></i>{{ course.students_count }} students
+                                </small>
+                            </div>
+                            <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-primary w-100 rounded-pill">
+                                View Course <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-book-open fa-3x mb-3" style="opacity:0.3;"></i>
+                <p class="fs-5">No courses available yet. Check back soon!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== LEARNING ROADMAP ==================== -->
+<section id="roadmap" class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Your Journey</span>
+            <h2 class="section-title section-title-underline">Learning Roadmap</h2>
+        </div>
+        <div class="roadmap-timeline">
+            <div class="roadmap-item" data-aos="fade-right">
+                <div class="roadmap-dot"></div>
+                <div class="roadmap-item-content">
+                    <div class="roadmap-number" style="background: rgba(102,126,234,0.2); color: #667eea;">1</div>
+                    <h5 class="fw-bold">Fundamentals</h5>
+                    <p style="opacity:0.7;">Introduction to AI, history, ethics, and core concepts. Understand what AI can and cannot do.</p>
+                    <div class="mt-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary me-1"><i class="fas fa-hourglass-start me-1"></i>2 weeks</span>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-item" data-aos="fade-left">
+                <div class="roadmap-dot"></div>
+                <div class="roadmap-item-content">
+                    <div class="roadmap-number" style="background: rgba(52,211,153,0.2); color: #34d399;">2</div>
+                    <h5 class="fw-bold">Python & Math</h5>
+                    <p style="opacity:0.7;">Master Python programming, linear algebra, calculus, probability, and statistics — the math behind every algorithm.</p>
+                    <div class="mt-2">
+                        <span class="badge bg-success bg-opacity-10 text-success me-1"><i class="fas fa-hourglass-start me-1"></i>4 weeks</span>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-item" data-aos="fade-right">
+                <div class="roadmap-dot"></div>
+                <div class="roadmap-item-content">
+                    <div class="roadmap-number" style="background: rgba(251,146,60,0.2); color: #fb923c;">3</div>
+                    <h5 class="fw-bold">Machine Learning</h5>
+                    <p style="opacity:0.7;">Supervised and unsupervised learning, regression, classification, clustering, SVMs, decision trees, and ensemble methods.</p>
+                    <div class="mt-2">
+                        <span class="badge bg-warning bg-opacity-10 text-warning me-1"><i class="fas fa-hourglass-start me-1"></i>6 weeks</span>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-item" data-aos="fade-left">
+                <div class="roadmap-dot"></div>
+                <div class="roadmap-item-content">
+                    <div class="roadmap-number" style="background: rgba(244,114,182,0.2); color: #f472b6;">4</div>
+                    <h5 class="fw-bold">Deep Learning</h5>
+                    <p style="opacity:0.7;">Neural networks, CNNs for computer vision, RNNs/LSTMs for sequence data, transformers, and attention mechanisms.</p>
+                    <div class="mt-2">
+                        <span class="badge bg-danger bg-opacity-10 text-danger me-1"><i class="fas fa-hourglass-start me-1"></i>8 weeks</span>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-item" data-aos="fade-right">
+                <div class="roadmap-dot"></div>
+                <div class="roadmap-item-content">
+                    <div class="roadmap-number" style="background: rgba(102,126,234,0.2); color: #667eea;">5</div>
+                    <h5 class="fw-bold">AI Specialization</h5>
+                    <p style="opacity:0.7;">Choose your path: NLP, Computer Vision, Reinforcement Learning, MLOps, or Generative AI. Build a capstone project.</p>
+                    <div class="mt-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary me-1"><i class="fas fa-hourglass-start me-1"></i>12 weeks</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TEACHERS ==================== -->
+<section id="teachers" class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Our Team</span>
+            <h2 class="section-title section-title-underline">Meet Our Teachers</h2>
+        </div>
+        <div class="row g-4">
+            {% for teacher in teachers %}
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'50'|stringformat:'d' }}">
+                <div class="teacher-card h-100">
+                    {% if teacher.avatar %}
+                    <img src="{{ teacher.avatar.url }}" alt="{{ teacher.get_full_name }}" class="rounded-circle mx-auto mb-3 d-block" style="width:96px; height:96px; object-fit:cover;">
+                    {% else %}
+                    <div class="teacher-avatar-placeholder" style="background: linear-gradient(135deg, hsl({{ forloop.counter|add:'200' }}, 70%, 50%), hsl({{ forloop.counter|add:'260' }}, 60%, 40%));">
+                        {{ teacher.get_full_name|default:teacher.username|make_list|first|upper }}
+                    </div>
+                    {% endif %}
+                    <h5 class="fw-bold mb-1">{{ teacher.get_full_name|default:teacher.username }}</h5>
+                    <p class="small text-primary mb-2">
+                        {% if teacher.role == 'teacher' %}AI Instructor{% else %}Mentor{% endif %}
+                    </p>
+                    <p class="small" style="opacity:0.7;">{{ teacher.bio|truncatewords:20 }}</p>
+                    <div class="teacher-social mt-3">
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-chalkboard-teacher fa-3x mb-3" style="opacity:0.3;"></i>
+                <p class="fs-5">No teachers listed yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== STUDENT PROJECTS ==================== -->
+<section id="projects" class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Portfolio</span>
+            <h2 class="section-title section-title-underline">Student Projects</h2>
+        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-5" data-aos="fade-up" data-aos-delay="100">
+            <button class="filter-btn active" data-proj-filter="all">All</button>
+            <button class="filter-btn" data-proj-filter="ml">Machine Learning</button>
+            <button class="filter-btn" data-proj-filter="cv">Computer Vision</button>
+            <button class="filter-btn" data-proj-filter="nlp">NLP</button>
+            <button class="filter-btn" data-proj-filter="genai">Generative AI</button>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6 proj-item" data-category="ml" data-aos="fade-up" data-aos-delay="100">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">Stock Price Predictor</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>Alex Johnson</p>
+                        <p class="small" style="opacity:0.7;">LSTM-based model predicting stock trends with 87% accuracy using historical data and sentiment analysis.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Machine Learning</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 proj-item" data-category="cv" data-aos="fade-up" data-aos-delay="200">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">Medical Imaging Diagnosis</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>Sarah Chen</p>
+                        <p class="small" style="opacity:0.7;">CNN-based system that detects anomalies in X-ray and MRI scans, achieving 94% sensitivity.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Computer Vision</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 proj-item" data-category="nlp" data-aos="fade-up" data-aos-delay="300">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">Real-Time Translation Bot</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>Maria Garcia</p>
+                        <p class="small" style="opacity:0.7;">Transformer-based multilingual translator supporting 25 languages with near-human fluency.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">NLP</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 proj-item" data-category="genai" data-aos="fade-up" data-aos-delay="400">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #a78bfa, #f472b6);">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">AI Art Generator</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>James Park</p>
+                        <p class="small" style="opacity:0.7;">Stable Diffusion fine-tuned on art styles, generating original artwork from text prompts.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Generative AI</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 proj-item" data-category="ml" data-aos="fade-up" data-aos-delay="500">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #34d399, #059669);">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">Chatbot Support System</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>Emily Zhang</p>
+                        <p class="small" style="opacity:0.7;">RAG-powered customer support chatbot using LLMs, reducing response time by 80%.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Machine Learning</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 proj-item" data-category="cv" data-aos="fade-up" data-aos-delay="600">
+                <div class="project-card h-100" style="background: var(--bs-body-bg);">
+                    <div class="project-img-placeholder" style="background: linear-gradient(135deg, #fb923c, #dc2626);">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold mb-1">Autonomous Vehicle Navigation</h6>
+                        <p class="small mb-1" style="opacity:0.6;"><i class="fas fa-user me-1"></i>David Kim</p>
+                        <p class="small" style="opacity:0.7;">Real-time object detection and path planning for simulated autonomous driving environments.</p>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Computer Vision</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TESTIMONIALS ==================== -->
+<section id="testimonials" class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Testimonials</span>
+            <h2 class="section-title section-title-underline">What Our Students Say</h2>
+        </div>
+        <div class="position-relative" data-aos="fade-up" data-aos-delay="100">
+            <div class="testimonial-carousel" id="testimonialCarousel">
+                <div class="testimonial-track" id="testimonialTrack">
+                    {% for testimonial in testimonials %}
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                {% if testimonial.avatar %}
+                                <img src="{{ testimonial.avatar.url }}" alt="{{ testimonial.student_name }}" class="rounded-circle" style="width:56px; height:56px; object-fit:cover;">
+                                {% else %}
+                                <div class="testimonial-avatar" style="background: linear-gradient(135deg, hsl({{ forloop.counter|add:'200' }}, 70%, 50%), hsl({{ forloop.counter|add:'260' }}, 60%, 40%));">
+                                    {{ testimonial.student_name|make_list|first|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold mb-0">{{ testimonial.student_name }}</h6>
+                                    <small style="opacity:0.6;">{{ testimonial.student_role|default:'Student' }}</small>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                {% for i in "12345"|make_list %}
+                                <i class="fas fa-star{% if forloop.counter <= testimonial.rating %} text-warning{% else %} text-muted{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <p class="mb-0" style="opacity:0.8; font-style: italic;">"{{ testimonial.content }}"</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card text-center">
+                            <i class="fas fa-comment-dots fa-3x mb-3" style="opacity:0.3;"></i>
+                            <p class="fs-5">No testimonials yet.</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <button class="carousel-btn" id="testPrev" aria-label="Previous">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="d-flex align-items-center gap-2 mx-2" id="testDots">
+                    {% for testimonial in testimonials %}
+                    <button class="carousel-dot {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="Slide {{ forloop.counter }}"></button>
+                    {% endfor %}
+                </div>
+                <button class="carousel-btn" id="testNext" aria-label="Next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PRICING ==================== -->
+<section id="pricing" class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Pricing</span>
+            <h2 class="section-title section-title-underline">Choose Your Plan</h2>
+        </div>
+        <div class="d-flex justify-content-center mb-5" data-aos="fade-up" data-aos-delay="100">
+            <div class="pricing-toggle">
+                <button class="active" data-plan="monthly">Monthly</button>
+                <button data-plan="yearly">Yearly <span class="badge bg-success ms-1">Save 20%</span></button>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="pricing-card h-100">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold">Basic</h5>
+                        <p style="opacity:0.6;">Get started with AI fundamentals</p>
+                        <div class="pricing-price">
+                            <span class="currency">$</span><span class="price-amount" data-monthly="29" data-yearly="23">29</span><span class="period">/mo</span>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled mb-4">
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Access to beginner courses</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Community forum access</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> 5 project submissions</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Email support</li>
+                        <li class="pricing-feature text-muted"><i class="fas fa-times-circle" style="color: rgba(255,255,255,0.2);"></i> Advanced courses</li>
+                        <li class="pricing-feature text-muted"><i class="fas fa-times-circle" style="color: rgba(255,255,255,0.2);"></i> Certificate</li>
+                    </ul>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100 rounded-pill py-2 mt-auto">Get Started</a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="pricing-card popular h-100">
+                    <span class="popular-badge bg-primary text-white"><i class="fas fa-star me-1"></i>Popular</span>
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold">Pro</h5>
+                        <p style="opacity:0.6;">For serious AI learners</p>
+                        <div class="pricing-price">
+                            <span class="currency">$</span><span class="price-amount" data-monthly="79" data-yearly="63">79</span><span class="period">/mo</span>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled mb-4">
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> All courses access</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Priority community support</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Unlimited project submissions</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> 1-on-1 mentoring sessions</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Certificate of completion</li>
+                        <li class="pricing-feature text-muted"><i class="fas fa-times-circle" style="color: rgba(255,255,255,0.2);"></i> Career placement</li>
+                    </ul>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary w-100 rounded-pill py-2 mt-auto">Get Started</a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="pricing-card h-100">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold">Enterprise</h5>
+                        <p style="opacity:0.6;">For teams and organizations</p>
+                        <div class="pricing-price">
+                            <span class="currency">$</span><span class="price-amount" data-monthly="199" data-yearly="159">199</span><span class="period">/mo</span>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled mb-4">
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Everything in Pro</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Team dashboards & analytics</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Custom learning paths</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Dedicated account manager</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> Career placement assistance</li>
+                        <li class="pricing-feature"><i class="fas fa-check-circle"></i> API access & integrations</li>
+                    </ul>
+                    <a href="{% url 'landing:contact' %}" class="btn btn-outline-primary w-100 rounded-pill py-2 mt-auto">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section id="faq" class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">FAQ</span>
+            <h2 class="section-title section-title-underline">Frequently Asked Questions</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
+                {% for faq in faqs %}
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>{{ faq.question }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p class="mb-0" style="opacity:0.75;">{{ faq.answer }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="fas fa-question-circle fa-3x mb-3" style="opacity:0.3;"></i>
+                    <p class="fs-5">No FAQs available yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CONTACT ==================== -->
+<section id="contact" class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Contact</span>
+            <h2 class="section-title section-title-underline">Get In Touch</h2>
+        </div>
+        <div class="row g-5">
+            <div class="col-lg-7" data-aos="fade-right">
+                <form method="post" action="{% url 'landing:contact' %}" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="contactName" class="form-label">Your Name</label>
+                            <input type="text" class="form-control form-control-lg" id="contactName" name="name" placeholder="John Doe" required>
+                            <div class="invalid-feedback">Please enter your name.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="contactEmail" class="form-label">Your Email</label>
+                            <input type="email" class="form-control form-control-lg" id="contactEmail" name="email" placeholder="john@example.com" required>
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="contactSubject" class="form-label">Subject</label>
+                            <input type="text" class="form-control form-control-lg" id="contactSubject" name="subject" placeholder="How can we help?" required>
+                            <div class="invalid-feedback">Please enter a subject.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="contactMessage" class="form-label">Message</label>
+                            <textarea class="form-control form-control-lg" id="contactMessage" name="message" rows="5" placeholder="Tell us more about your inquiry..." required></textarea>
+                            <div class="invalid-feedback">Please enter your message.</div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill" id="contactSubmit">
+                                <span class="submit-text"><i class="fas fa-paper-plane me-2"></i>Send Message</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5" data-aos="fade-left">
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" style="background: rgba(102,126,234,0.15); color: #667eea;">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Phone</h6>
+                        <p class="mb-0" style="opacity:0.7;">{{ CONTACT_PHONE }}</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" style="background: rgba(52,211,153,0.15); color: #34d399;">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email</h6>
+                        <p class="mb-0" style="opacity:0.7;">{{ CONTACT_EMAIL }}</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" style="background: rgba(251,146,60,0.15); color: #fb923c;">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Address</h6>
+                        <p class="mb-0" style="opacity:0.7;">{{ CONTACT_ADDRESS }}</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" style="background: rgba(244,114,182,0.15); color: #f472b6;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Working Hours</h6>
+                        <p class="mb-0" style="opacity:0.7;">Mon – Fri: 9:00 AM – 8:00 PM</p>
+                        <p class="mb-0" style="opacity:0.7;">Saturday: 10:00 AM – 4:00 PM</p>
+                        <p class="mb-0" style="opacity:0.7;">Sunday: Closed</p>
+                    </div>
+                </div>
+                <div class="map-placeholder mt-3">
+                    <div class="map-grid">
+                        {% for i in "1234567890123456789012345678901234567890"|make_list %}
+                        <span></span>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-2 text-center">
+                        <i class="fas fa-map-pin fa-2x mb-2" style="color: #667eea;"></i>
+                        <p class="mb-0 small">{{ CONTACT_ADDRESS }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Testimonial carousel
+    (function() {
+        const track = document.getElementById('testimonialTrack');
+        if (!track) return;
+        const slides = track.querySelectorAll('.testimonial-slide');
+        if (slides.length < 2) return;
+        const dots = document.querySelectorAll('.carousel-dot');
+        const prevBtn = document.getElementById('testPrev');
+        const nextBtn = document.getElementById('testNext');
+        let current = 0;
+        let autoplay;
+
+        function goTo(index) {
+            if (index < 0) index = slides.length - 1;
+            if (index >= slides.length) index = 0;
+            track.style.transform = 'translateX(-' + (index * 100) + '%)';
+            dots.forEach((d, i) => d.classList.toggle('active', i === index));
+            current = index;
+        }
+
+        function startAutoplay() {
+            stopAutoplay();
+            autoplay = setInterval(() => goTo(current + 1), 5000);
+        }
+        function stopAutoplay() { clearInterval(autoplay); }
+
+        prevBtn.addEventListener('click', () => { goTo(current - 1); startAutoplay(); });
+        nextBtn.addEventListener('click', () => { goTo(current + 1); startAutoplay(); });
+        dots.forEach(d => d.addEventListener('click', () => { goTo(parseInt(d.dataset.index)); startAutoplay(); }));
+
+        track.parentElement.addEventListener('mouseenter', stopAutoplay);
+        track.parentElement.addEventListener('mouseleave', startAutoplay);
+        startAutoplay();
+    })();
+
+    // FAQ accordion
+    function toggleFaq(btn) {
+        const answer = btn.nextElementSibling;
+        const isOpen = answer.classList.contains('open');
+        document.querySelectorAll('.faq-answer.open').forEach(el => {
+            el.classList.remove('open');
+            el.previousElementSibling.classList.remove('open');
+        });
+        if (!isOpen) {
+            answer.classList.add('open');
+            btn.classList.add('open');
+        }
+    }
+
+    // Course filter buttons
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.dataset.filter;
+            document.querySelectorAll('.course-item').forEach(item => {
+                if (filter === 'all' || item.dataset.difficulty === filter) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Project filter buttons
+    document.querySelectorAll('[data-proj-filter]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-proj-filter]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.dataset.projFilter;
+            document.querySelectorAll('.proj-item').forEach(item => {
+                if (filter === 'all' || item.dataset.category === filter) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Pricing toggle
+    document.querySelectorAll('[data-plan]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-plan]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const isYearly = this.dataset.plan === 'yearly';
+            document.querySelectorAll('.price-amount').forEach(el => {
+                el.textContent = isYearly ? el.dataset.yearly : el.dataset.monthly;
+            });
+            document.querySelectorAll('.period').forEach(el => {
+                el.textContent = isYearly ? '/yr' : '/mo';
+            });
+        });
+    });
+
+    // Counter animation on scroll
+    const counterObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseInt(el.dataset.target);
+                if (isNaN(target)) return;
+                let current = 0;
+                const step = Math.ceil(target / 60);
+                const interval = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        el.textContent = target;
+                        clearInterval(interval);
+                    } else {
+                        el.textContent = current;
+                    }
+                }, 25);
+                counterObserver.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+    // Contact form loading state
+    document.querySelector('form.needs-validation')?.addEventListener('submit', function(e) {
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.add('was-validated');
+            return;
+        }
+        const btn = document.getElementById('contactSubmit');
+        btn.querySelector('.submit-text').classList.add('d-none');
+        btn.querySelector('.spinner-border').classList.remove('d-none');
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

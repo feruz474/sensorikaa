@@ -1,0 +1,98 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Students | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:teacher_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Students</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_students' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">My Students</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ students|length }} student{% if students|length != 1 %}s{% endif %} enrolled in your courses</p>
+    </div>
+    <div style="position:relative;">
+        <input type="text" id="studentSearch" placeholder="Search students..." style="padding:9px 14px 9px 36px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;width:240px;font-family:inherit;">
+        <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.85rem;"></i>
+    </div>
+</div>
+
+{% if students %}
+<div class="students-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;">
+    {% for student in students %}
+    <div class="student-card glass-card" style="display:flex;align-items:center;gap:16px;transition:transform 0.2s,box-shadow 0.2s;">
+        <div style="flex-shrink:0;">
+            {% if student.avatar %}
+            <img src="{{ student.avatar.url }}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+            {% else %}
+            <div style="width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">
+                {{ student.get_full_name|default:student.username|slice:":1"|upper }}
+            </div>
+            {% endif %}
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:0.95rem;font-weight:700;">{{ student.get_full_name|default:student.username }}</div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
+                <i class="fas fa-envelope" style="font-size:0.7rem;margin-right:4px;"></i>{{ student.email|default:"No email" }}
+            </div>
+            <div style="display:flex;gap:16px;margin-top:6px;">
+                <span style="font-size:0.78rem;color:var(--text-muted);">
+                    <i class="fas fa-book-open" style="font-size:0.7rem;margin-right:3px;"></i>{{ student.enrolled_courses_count|default:"0" }} courses
+                </span>
+                <span style="font-size:0.78rem;color:var(--text-muted);">
+                    <i class="fas fa-clock" style="font-size:0.7rem;margin-right:3px;"></i>{{ student.last_activity|default:"-" }}
+                </span>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <a href="{% url 'dashboard:teacher_messages' %}?student={{ student.pk }}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;white-space:nowrap;">
+                <i class="fas fa-envelope"></i> Message
+            </a>
+            <a href="{% url 'accounts:profile' student.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;white-space:nowrap;">
+                <i class="fas fa-eye"></i> View Profile
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-users" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Students Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto;">Students enrolled in your courses will appear here once they sign up.</p>
+</div>
+{% endif %}
+
+<script>
+(function() {
+    var search = document.getElementById('studentSearch');
+    if (!search) return;
+    search.addEventListener('keyup', function() {
+        var q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.student-card').forEach(function(card) {
+            var name = card.querySelector('[style*="font-weight:700"]').textContent.toLowerCase();
+            var email = card.querySelector('[style*="color:var(--text-secondary)"]').textContent.toLowerCase();
+            card.style.display = (name.indexOf(q) === -1 && email.indexOf(q) === -1) ? 'none' : '';
+        });
+    });
+})();
+</script>
+
+<style>
+.student-card:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,0.08); }
+@media (max-width:640px) {
+    .students-grid { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}

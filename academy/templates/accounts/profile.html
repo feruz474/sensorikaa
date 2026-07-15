@@ -1,0 +1,581 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ user.username }} | Profile | AI Academy{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-header {
+        position: relative;
+        padding: 7rem 0 0;
+        background: linear-gradient(135deg, #0f0c29 0%, #302b63 40%, #24243e 70%, #0f0c29 100%);
+        overflow: hidden;
+    }
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+        top: -200px; right: -150px;
+        border-radius: 50%;
+    }
+    .profile-header::after {
+        content: '';
+        position: absolute;
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 70%);
+        bottom: -80px; left: -100px;
+        border-radius: 50%;
+    }
+    .profile-header .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .avatar-section {
+        text-align: center;
+        position: relative;
+    }
+    .avatar-wrap {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 1.25rem;
+        border-radius: 50%;
+        border: 4px solid rgba(255,255,255,0.15);
+        overflow: hidden;
+    }
+    .avatar-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+    }
+    .avatar-edit-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+        border-radius: 50%;
+    }
+    .avatar-wrap:hover .avatar-edit-overlay { opacity: 1; }
+    .avatar-edit-overlay i {
+        color: #fff;
+        font-size: 1.5rem;
+    }
+
+    .profile-name {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.25rem;
+    }
+    .profile-username {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+    }
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: rgba(99,102,241,0.15);
+        color: #818cf8;
+        border: 1px solid rgba(99,102,241,0.2);
+    }
+    .role-badge i { font-size: 0.75rem; }
+
+    .stats-row {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+    .stat-pill {
+        background: rgba(255,255,255,0.06);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        padding: 1rem 1.75rem;
+        text-align: center;
+        min-width: 120px;
+        transition: all 0.3s ease;
+    }
+    .stat-pill:hover {
+        background: rgba(255,255,255,0.08);
+        transform: translateY(-2px);
+    }
+    .stat-pill-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+    }
+    .stat-pill-label {
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .profile-body {
+        padding: 2rem 0 4rem;
+    }
+
+    .tabs-nav {
+        display: flex;
+        gap: 0.25rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        margin-bottom: 2rem;
+        overflow-x: auto;
+    }
+    .tab-btn {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        border: none;
+        color: rgba(255,255,255,0.5);
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,0.8); }
+    .tab-btn.active {
+        color: #818cf8;
+        border-bottom-color: #818cf8;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .info-card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 1.5rem;
+    }
+    .info-card h5 {
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .info-card h5 i { color: #818cf8; }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.85rem;
+    }
+    .info-value {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .bio-text {
+        color: rgba(255,255,255,0.7);
+        line-height: 1.7;
+        font-size: 0.9rem;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+    }
+    .action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.5rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .action-link.primary {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: #fff;
+    }
+    .action-link.primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99,102,241,0.3);
+    }
+    .action-link.secondary {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: rgba(255,255,255,0.8);
+    }
+    .action-link.secondary:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-2px);
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1rem;
+    }
+    .activity-text {
+        flex: 1;
+        font-size: 0.9rem;
+    }
+    .activity-text strong { color: rgba(255,255,255,0.9); }
+    .activity-text p {
+        color: rgba(255,255,255,0.5);
+        margin: 0.15rem 0 0;
+        font-size: 0.8rem;
+    }
+
+    .settings-group {
+        margin-bottom: 1.5rem;
+    }
+    .settings-group h6 {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    .settings-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .settings-toggle:last-child { border-bottom: none; }
+    .settings-toggle-label {
+        font-size: 0.9rem;
+    }
+    .settings-toggle-label small {
+        display: block;
+        color: rgba(255,255,255,0.4);
+        font-size: 0.8rem;
+    }
+    .switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .switch .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: rgba(255,255,255,0.15);
+        border-radius: 24px;
+        transition: 0.3s;
+    }
+    .switch .slider::before {
+        content: '';
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+    .switch input:checked + .slider { background: #6366f1; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    @media (max-width: 768px) {
+        .stat-pill { min-width: 90px; padding: 0.75rem 1rem; }
+        .stat-pill-number { font-size: 1.2rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Profile Header -->
+<section class="profile-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="avatar-section">
+                    <div class="avatar-wrap">
+                        {% if user.avatar and user.avatar.url %}
+                        <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+                        {% else %}
+                        <div class="avatar-placeholder">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                        {% endif %}
+                        <a href="{% url 'accounts:profile_update' %}" class="avatar-edit-overlay" aria-label="Edit avatar">
+                            <i class="fas fa-camera"></i>
+                        </a>
+                    </div>
+                    <h1 class="profile-name">{{ user.get_full_name|default:user.username }}</h1>
+                    <p class="profile-username">@{{ user.username }}</p>
+                    <span class="role-badge">
+                        <i class="fas fa-{% if user.role == 'teacher' %}chalkboard-teacher{% elif user.role == 'admin' %}crown{% else %}user-graduate{% endif %}"></i>
+                        {{ user.get_role_display|default:'Student' }}
+                    </span>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-pill">
+                        <div class="stat-pill-number">{{ enrolled_courses|default:'0' }}</div>
+                        <div class="stat-pill-label">Enrolled</div>
+                    </div>
+                    <div class="stat-pill">
+                        <div class="stat-pill-number">{{ completed_courses|default:'0' }}</div>
+                        <div class="stat-pill-label">Completed</div>
+                    </div>
+                    <div class="stat-pill">
+                        <div class="stat-pill-number">{{ certificates|default:'0' }}</div>
+                        <div class="stat-pill-label">Certificates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Profile Body -->
+<section class="profile-body">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <!-- Tabs -->
+                <div class="tabs-nav" role="tablist">
+                    <button class="tab-btn active" data-tab="overview" role="tab">Overview</button>
+                    <button class="tab-btn" data-tab="activity" role="tab">Activity</button>
+                    <button class="tab-btn" data-tab="settings" role="tab">Settings</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div class="tab-content active" id="tab-overview" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <div class="info-card">
+                                <h5><i class="fas fa-info-circle"></i> About</h5>
+                                {% if user.bio %}
+                                <p class="bio-text">{{ user.bio }}</p>
+                                {% else %}
+                                <p class="bio-text" style="opacity:0.4;">No bio yet. Tell us about yourself!</p>
+                                {% endif %}
+                                <div style="margin-top:1.5rem;">
+                                    <div class="info-row">
+                                        <span class="info-label"><i class="fas fa-user me-2" style="color:rgba(255,255,255,0.3);"></i>Username</span>
+                                        <span class="info-value">{{ user.username }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label"><i class="fas fa-envelope me-2" style="color:rgba(255,255,255,0.3);"></i>Email</span>
+                                        <span class="info-value">{{ user.email }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label"><i class="fas fa-phone me-2" style="color:rgba(255,255,255,0.3);"></i>Phone</span>
+                                        <span class="info-value">{{ user.phone|default:'—' }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label"><i class="fas fa-calendar me-2" style="color:rgba(255,255,255,0.3);"></i>Date of Birth</span>
+                                        <span class="info-value">{{ user.date_of_birth|date:'F j, Y'|default:'—' }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label"><i class="fas fa-calendar-check me-2" style="color:rgba(255,255,255,0.3);"></i>Member Since</span>
+                                        <span class="info-value">{{ user.date_joined|date:'F Y' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="info-card">
+                                <h5><i class="fas fa-trophy"></i> Achievements</h5>
+                                <div class="info-row">
+                                    <span class="info-label">Courses Enrolled</span>
+                                    <span class="info-value">{{ enrolled_courses|default:'0' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Courses Completed</span>
+                                    <span class="info-value">{{ completed_courses|default:'0' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Certificates Earned</span>
+                                    <span class="info-value">{{ certificates|default:'0' }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Overall Progress</span>
+                                    <span class="info-value">{{ progress_percentage|default:'0' }}%</span>
+                                </div>
+                            </div>
+                            <div class="action-links">
+                                <a href="{% url 'accounts:profile_update' %}" class="action-link primary">
+                                    <i class="fas fa-edit"></i> Edit Profile
+                                </a>
+                                <a href="{% url 'accounts:password_change' %}" class="action-link secondary">
+                                    <i class="fas fa-key"></i> Change Password
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Tab -->
+                <div class="tab-content" id="tab-activity" role="tabpanel">
+                    <div class="info-card">
+                        <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                        {% if recent_activities %}
+                        {% for activity in recent_activities %}
+                        <div class="activity-item">
+                            <div class="activity-icon" style="background: rgba(99,102,241,0.15); color: #818cf8;">
+                                <i class="fas fa-{{ activity.icon|default:'clock' }}"></i>
+                            </div>
+                            <div class="activity-text">
+                                <strong>{{ activity.title }}</strong>
+                                <p>{{ activity.description }}</p>
+                            </div>
+                            <small style="color:rgba(255,255,255,0.3); white-space:nowrap;">{{ activity.created_at|timesince }} ago</small>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x mb-3" style="opacity:0.2;"></i>
+                            <p style="color:rgba(255,255,255,0.4);">No recent activity</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div class="tab-content" id="tab-settings" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="info-card">
+                                <h5><i class="fas fa-bell"></i> Notifications</h5>
+                                <div class="settings-group">
+                                    <div class="settings-toggle">
+                                        <div class="settings-toggle-label">
+                                            Email Notifications
+                                            <small>Receive updates about courses and promotions</small>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" {% if user.email_notifications|default:True %}checked{% endif %}>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="settings-toggle">
+                                        <div class="settings-toggle-label">
+                                            Course Reminders
+                                            <small>Get reminded about upcoming deadlines</small>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="settings-toggle">
+                                        <div class="settings-toggle-label">
+                                            Newsletter
+                                            <small>Weekly AI industry updates and insights</small>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" {% if user.newsletter_subscribed|default:True %}checked{% endif %}>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="info-card">
+                                <h5><i class="fas fa-globe"></i> Preferences</h5>
+                                <div class="settings-group">
+                                    <div class="settings-toggle">
+                                        <div class="settings-toggle-label">
+                                            Dark Mode
+                                            <small>Toggle dark/light theme</small>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" {% if current_theme == 'dark' %}checked{% endif %}>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="settings-toggle">
+                                        <div class="settings-toggle-label">
+                                            Public Profile
+                                            <small>Allow others to view your profile</small>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" {% if user.profile_public|default:True %}checked{% endif %}>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function() {
+    var tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+            btn.classList.add('active');
+            var tabId = 'tab-' + btn.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About — AI Academy{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-header {
+        padding: 140px 0 60px;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::before {
+        content: '';
+        position: absolute;
+        width: 300px; height: 300px;
+        border-radius: 50%;
+        background: rgba(102,126,234,0.15);
+        top: -100px; right: -100px;
+        filter: blur(60px);
+    }
+    .page-header::after {
+        content: '';
+        position: absolute;
+        width: 200px; height: 200px;
+        border-radius: 50%;
+        background: rgba(244,114,182,0.1);
+        bottom: -50px; left: -50px;
+        filter: blur(40px);
+    }
+    .breadcrumb-custom {
+        background: rgba(255,255,255,0.06);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 50px;
+        padding: 0.5rem 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .breadcrumb-custom a {
+        color: rgba(255,255,255,0.6);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    .breadcrumb-custom a:hover { color: #fff; }
+    .breadcrumb-custom span { color: rgba(255,255,255,0.4); }
+
+    .mission-vision-card {
+        padding: 2rem;
+        border-radius: 20px;
+        height: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        backdrop-filter: blur(8px);
+    }
+    .mission-vision-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+    }
+    .mv-icon {
+        width: 64px; height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .timeline-simple {
+        position: relative;
+        padding-left: 2rem;
+    }
+    .timeline-simple::before {
+        content: '';
+        position: absolute;
+        left: 8px;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(180deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    .timeline-item-simple {
+        position: relative;
+        margin-bottom: 2rem;
+        padding-left: 1.5rem;
+    }
+    .timeline-item-simple::before {
+        content: '';
+        position: absolute;
+        left: -1.65rem;
+        top: 0.4rem;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 3px solid #302b63;
+    }
+
+    .value-card {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        border-radius: 16px;
+        transition: transform 0.3s ease;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+    .value-card:hover {
+        transform: translateY(-4px);
+    }
+    .value-icon {
+        width: 56px; height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin: 0 auto 1rem;
+    }
+
+    .section-title-underline {
+        display: inline-block;
+        position: relative;
+    }
+    .section-title-underline::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .team-card {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .team-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    }
+    .team-avatar {
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header text-white">
+    <div class="container position-relative" style="z-index:1;">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="breadcrumb-custom mb-4" data-aos="fade-down">
+                    <a href="{% url 'landing:home' %}"><i class="fas fa-home me-1"></i>Home</a>
+                    <span><i class="fas fa-chevron-right fa-xs"></i></span>
+                    <span>About</span>
+                </div>
+                <h1 class="display-4 fw-bold mb-3" data-aos="fade-up">About AI Academy</h1>
+                <p class="fs-5" style="opacity:0.8;" data-aos="fade-up" data-aos-delay="100">
+                    Empowering the next generation of AI innovators with world-class education and mentorship.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="mission-vision-card">
+                    <div class="mv-icon" style="background: rgba(102,126,234,0.15); color: #667eea;">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Our Mission</h4>
+                    <p style="opacity:0.75;">To democratize AI education by providing accessible, practical, and career-focused learning experiences that equip students with the skills they need to thrive in the AI-driven economy.</p>
+                    <p style="opacity:0.75;">We bridge the gap between theoretical knowledge and industry application, ensuring every graduate is job-ready from day one.</p>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="mission-vision-card">
+                    <div class="mv-icon" style="background: rgba(52,211,153,0.15); color: #34d399;">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Our Vision</h4>
+                    <p style="opacity:0.75;">A world where anyone, anywhere, can master artificial intelligence and use it to solve meaningful problems. We envision a global community of AI practitioners driving innovation across every industry.</p>
+                    <p style="opacity:0.75;">By 2030, we aim to have trained over 100,000 AI professionals who will shape the future of technology.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Values -->
+<section class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-4">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Core Values</span>
+            <h2 class="section-title section-title-underline">What We Stand For</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="value-card h-100">
+                    <div class="value-icon" style="background: rgba(102,126,234,0.15); color: #667eea;">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Innovation</h5>
+                    <p style="opacity:0.7;">We stay at the cutting edge of AI research and education techniques.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="value-card h-100">
+                    <div class="value-icon" style="background: rgba(52,211,153,0.15); color: #34d399;">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Accessibility</h5>
+                    <p style="opacity:0.7;">Quality AI education should be available to everyone, regardless of background.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="value-card h-100">
+                    <div class="value-icon" style="background: rgba(251,146,60,0.15); color: #fb923c;">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Integrity</h5>
+                    <p style="opacity:0.7;">We uphold the highest ethical standards in AI education and practice.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="value-card h-100">
+                    <div class="value-icon" style="background: rgba(244,114,182,0.15); color: #f472b6;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Community</h5>
+                    <p style="opacity:0.7;">We foster a collaborative learning environment where everyone grows together.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Team -->
+<section class="py-5" style="background: var(--bs-body-bg);">
+    <div class="container py-4">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">Team</span>
+            <h2 class="section-title section-title-underline">Meet Our Team</h2>
+            <p class="mt-3" style="opacity:0.7;">The passionate people behind AI Academy</p>
+        </div>
+        <div class="row g-4">
+            {% for teacher in teachers %}
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'50' }}">
+                <div class="team-card h-100">
+                    {% if teacher.avatar %}
+                    <img src="{{ teacher.avatar.url }}" alt="{{ teacher.get_full_name }}" class="team-avatar" style="object-fit:cover;">
+                    {% else %}
+                    <div class="team-avatar" style="background: linear-gradient(135deg, hsl({{ forloop.counter|add:'200' }}, 70%, 50%), hsl({{ forloop.counter|add:'260' }}, 60%, 40%));">
+                        {{ teacher.get_full_name|default:teacher.username|make_list|first|upper }}
+                    </div>
+                    {% endif %}
+                    <h5 class="fw-bold mb-1">{{ teacher.get_full_name|default:teacher.username }}</h5>
+                    <p class="small text-primary mb-2">Lead Instructor</p>
+                    <p class="small" style="opacity:0.7;">{{ teacher.bio|truncatewords:20 }}</p>
+                    <div class="mt-3 d-flex justify-content-center gap-2">
+                        <a href="#" class="btn btn-sm btn-outline-primary rounded-circle" style="width:36px; height:36px;" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-primary rounded-circle" style="width:36px; height:36px;" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-primary rounded-circle" style="width:36px; height:36px;" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-users fa-3x mb-3" style="opacity:0.3;"></i>
+                <p class="fs-5">Team information coming soon.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- History Timeline -->
+<section class="py-5" style="background: var(--bs-dark);">
+    <div class="container py-4">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3">History</span>
+            <h2 class="section-title section-title-underline">Our Journey</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="timeline-simple" data-aos="fade-up">
+                    <div class="timeline-item-simple" data-aos="fade-up">
+                        <h5 class="fw-bold">2020 — The Beginning</h5>
+                        <p style="opacity:0.7;">AI Academy was founded by a group of AI researchers and educators who saw the gap between academic AI knowledge and industry needs.</p>
+                    </div>
+                    <div class="timeline-item-simple" data-aos="fade-up" data-aos-delay="100">
+                        <h5 class="fw-bold">2021 — First Cohort</h5>
+                        <p style="opacity:0.7;">Launched our first cohort with 50 students and 3 courses. 95% of graduates landed AI-related roles within 6 months.</p>
+                    </div>
+                    <div class="timeline-item-simple" data-aos="fade-up" data-aos-delay="200">
+                        <h5 class="fw-bold">2022 — Expansion</h5>
+                        <p style="opacity:0.7;">Grew to 20+ courses, 2000+ students, and partnerships with leading tech companies for curriculum development.</p>
+                    </div>
+                    <div class="timeline-item-simple" data-aos="fade-up" data-aos-delay="300">
+                        <h5 class="fw-bold">2023 — Global Reach</h5>
+                        <p style="opacity:0.7;">Expanded to 50+ countries, introduced enterprise plans, and launched our career placement program.</p>
+                    </div>
+                    <div class="timeline-item-simple" data-aos="fade-up" data-aos-delay="400">
+                        <h5 class="fw-bold">2024 — AI Innovation Lab</h5>
+                        <p style="opacity:0.7;">Opened our AI Innovation Lab where students work on real-world client projects, building portfolios while learning.</p>
+                    </div>
+                    <div class="timeline-item-simple" data-aos="fade-up" data-aos-delay="500">
+                        <h5 class="fw-bold">2025 & Beyond</h5>
+                        <p style="opacity:0.7;">Continuing to innovate with new specializations in Generative AI, MLOps, and AI Ethics. 10,000+ graduates and growing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

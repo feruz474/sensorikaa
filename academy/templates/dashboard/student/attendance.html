@@ -1,0 +1,158 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Attendance | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Attendance</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='student_attendance' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">Attendance</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">Track your class attendance</p>
+    </div>
+    <div>
+        <select id="monthFilter" onchange="filterMonth(this.value)" style="padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;font-family:inherit;cursor:pointer;">
+            <option value="all">All Months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+    </div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:300px 1fr;gap:24px;margin-bottom:24px;">
+    <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;">
+        <div style="position:relative;width:160px;height:160px;margin-bottom:16px;">
+            <svg viewBox="0 0 36 36" style="width:160px;height:160px;transform:rotate(-90deg);">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--border)" stroke-width="2.5" stroke-dasharray="100, 100"/>
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="{% if attendance_rate >= 80 %}var(--success){% elif attendance_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}" stroke-width="2.5" stroke-dasharray="{{ attendance_rate }}, {{ 100|add:"-attendance_rate" }}" stroke-linecap="round"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <span style="font-size:2.5rem;font-weight:800;{% if attendance_rate >= 80 %}color:var(--success){% elif attendance_rate >= 50 %}color:var(--warning){% else %}color:var(--danger){% endif %}">{{ attendance_rate }}%</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);">Attendance</span>
+            </div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+            <span style="font-size:0.8rem;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--success);display:inline-block;"></span> Present</span>
+            <span style="font-size:0.8rem;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--warning);display:inline-block;"></span> Late</span>
+            <span style="font-size:0.8rem;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--danger);display:inline-block;"></span> Absent</span>
+            <span style="font-size:0.8rem;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#8b5cf6;display:inline-block;"></span> Excused</span>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:16px;"><i class="fas fa-calendar-alt" style="color:var(--accent);margin-right:8px;"></i>Monthly View</h3>
+        <div class="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;">
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Sun</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Mon</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Tue</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Wed</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Thu</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Fri</div>
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);padding:6px 0;">Sat</div>
+            {% for i in "12345678910111213141516171819202122232425262728293031"|make_list %}
+            {% if forloop.first and records %}
+            {% with first_day=records.0.date|date:"w"|add:0 %}
+            {% for _ in "x"|rjust:first_day %}<div></div>{% endfor %}
+            {% endwith %}
+            {% endif %}
+            <div style="padding:8px 4px;border-radius:6px;font-size:0.82rem;font-weight:500;color:var(--text-secondary);background:var(--surface-hover);min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                {{ i }}
+            </div>
+            {% endfor %}
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:12px;text-align:center;">Interactive calendar view showing daily attendance status</p>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:16px;"><i class="fas fa-list" style="color:var(--accent);margin-right:8px;"></i>Attendance Records</h3>
+    {% if records %}
+    <div style="overflow-x:auto;">
+        <table class="attendance-table" style="width:100%;border-collapse:separate;border-spacing:0;">
+            <thead>
+                <tr style="background:var(--surface-hover);">
+                    <th style="padding:10px 14px;text-align:left;font-size:0.8rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Date</th>
+                    <th style="padding:10px 14px;text-align:left;font-size:0.8rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Course</th>
+                    <th style="padding:10px 14px;text-align:left;font-size:0.8rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Lesson</th>
+                    <th style="padding:10px 14px;text-align:center;font-size:0.8rem;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr style="border-bottom:1px solid var(--border);transition:background 0.12s;" class="attendance-row" data-month="{{ record.date|date:'m' }}">
+                    <td style="padding:10px 14px;font-size:0.85rem;font-weight:500;">{{ record.date|date:"M j, Y" }}</td>
+                    <td style="padding:10px 14px;font-size:0.82rem;color:var(--text-secondary);">{{ record.course.title }}</td>
+                    <td style="padding:10px 14px;font-size:0.82rem;color:var(--text-secondary);">{{ record.lesson.title|default:"--" }}</td>
+                    <td style="padding:10px 14px;text-align:center;">
+                        {% if record.status == 'present' %}
+                        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(34,197,94,0.1);color:var(--success);">
+                            <i class="fas fa-check-circle"></i> Present
+                        </span>
+                        {% elif record.status == 'late' %}
+                        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(245,158,11,0.1);color:var(--warning);">
+                            <i class="fas fa-clock"></i> Late
+                        </span>
+                        {% elif record.status == 'absent' %}
+                        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(239,68,68,0.1);color:var(--danger);">
+                            <i class="fas fa-times-circle"></i> Absent
+                        </span>
+                        {% elif record.status == 'excused' %}
+                        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;background:rgba(139,92,246,0.1);color:#8b5cf6;">
+                            <i class="fas fa-shield-alt"></i> Excused
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+        <i class="fas fa-calendar-check" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+        <p style="font-size:0.88rem;">No attendance records found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function filterMonth(month) {
+    var rows = document.querySelectorAll('.attendance-row');
+    rows.forEach(function(row) {
+        if (month === 'all' || row.getAttribute('data-month') === month) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
+
+<style>
+.attendance-table tbody tr:hover { background:var(--surface-hover); }
+@media (max-width:768px) {
+    .row { grid-template-columns:1fr !important; }
+    .calendar-grid { font-size:0.75rem; }
+}
+</style>
+{% endwith %}
+{% endblock %}

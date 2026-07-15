@@ -1,0 +1,105 @@
+/* Dark Mode Enhancements - complements dark-mode class in style.css */
+
+.dark-mode {
+    --bg-primary: #0a0a1a;
+    --bg-secondary: #12122a;
+    --bg-card: #1a1a3e;
+    --text-primary: #e8e8f0;
+    --text-secondary: #a0a0b8;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --shadow-color: rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode *::-webkit-scrollbar-track {
+    background: #0a0a1a;
+}
+
+.dark-mode *::-webkit-scrollbar-thumb {
+    background: #2a2a5a;
+    border-radius: 4px;
+}
+
+.dark-mode .glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark-mode .header {
+    background: rgba(10, 10, 26, 0.85);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode .hero-stats-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark-mode .stat-item {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.dark-mode .form-control {
+    background: rgba(10, 10, 26, 0.6);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.dark-mode .form-control:focus {
+    border-color: var(--primary);
+    background: rgba(10, 10, 26, 0.8);
+}
+
+.dark-mode .table {
+    color: var(--text-primary);
+}
+
+.dark-mode .table-striped tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.dark-mode .pricing-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark-mode .footer {
+    background: #060612;
+    border-top-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode pre, .dark-mode code {
+    background: rgba(255, 255, 255, 0.05);
+    color: #e8e8f0;
+}
+
+.dark-mode blockquote {
+    border-left-color: var(--primary);
+    color: var(--text-secondary);
+}
+
+.dark-mode .modal-content {
+    background: #1a1a3e;
+    color: var(--text-primary);
+}
+
+.dark-mode .btn-outline {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+}
+
+.dark-mode .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.dark-mode .placeholder-gradient {
+    opacity: 0.7;
+}
+
+.dark-mode .badge {
+    opacity: 0.9;
+}
+
+.dark-mode hr {
+    border-color: rgba(255, 255, 255, 0.08);
+}

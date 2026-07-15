@@ -1,0 +1,258 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Media Library — AI Academy{% endblock %}
+
+{% block breadcrumb_current %}Media{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='admin_media' %}
+
+<div class="media-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Media Library</h1>
+            <p class="page-subtitle">Upload and manage media files</p>
+        </div>
+        <div class="header-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="mediaSearch" placeholder="Search by title..." onkeyup="filterMedia()">
+            </div>
+            <button class="btn btn-primary" onclick="document.getElementById('uploadModal').classList.add('open')">
+                <i class="fas fa-upload"></i> Upload
+            </button>
+        </div>
+    </div>
+
+    <div class="media-grid" id="mediaGrid">
+        {% for file in media_files %}
+        <div class="media-item glass-card" data-title="{{ file.title|lower }}">
+            <div class="media-preview">
+                {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-4:" == ".png" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".gif" or file.file.name|lower|slice:"-4:" == ".webp" %}
+                <img src="{{ file.file.url }}" alt="{{ file.title }}">
+                {% else %}
+                <div class="file-icon">
+                    <i class="fas fa-file"></i>
+                    <span class="file-ext">{{ file.file.name|slice:"-3:" }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="media-info">
+                <span class="media-title">{{ file.title }}</span>
+                <span class="media-meta">{{ file.file.size|filesizeformat }}</span>
+            </div>
+            <div class="media-footer">
+                <span class="file-type-badge">
+                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-4:" == ".png" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".gif" or file.file.name|lower|slice:"-4:" == ".webp" %}
+                    <i class="fas fa-image"></i> Image
+                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                    <i class="fas fa-file-pdf"></i> PDF
+                    {% elif file.file.name|lower|slice:"-4:" == ".doc" or file.file.name|lower|slice:"-5:" == ".docx" %}
+                    <i class="fas fa-file-word"></i> Document
+                    {% elif file.file.name|lower|slice:"-4:" == ".mp4" or file.file.name|lower|slice:"-4:" == ".webm" or file.file.name|lower|slice:"-4:" == ".mov" %}
+                    <i class="fas fa-video"></i> Video
+                    {% elif file.file.name|lower|slice:"-4:" == ".mp3" or file.file.name|lower|slice:"-4:" == ".wav" %}
+                    <i class="fas fa-music"></i> Audio
+                    {% elif file.file.name|lower|slice:"-4:" == ".zip" or file.file.name|lower|slice:"-3:" == ".7z" or file.file.name|lower|slice:"-4:" == ".rar" %}
+                    <i class="fas fa-file-archive"></i> Archive
+                    {% else %}
+                    <i class="fas fa-file"></i> File
+                    {% endif %}
+                </span>
+                <form method="POST" action="{% url 'dashboard:admin_media' %}" style="display:inline;" onsubmit="return confirm('Delete this file?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="file_id" value="{{ file.pk }}">
+                    <button type="submit" class="btn-icon btn-delete" title="Delete"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">No media files uploaded yet.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal" id="uploadModal">
+    <div class="modal-backdrop" onclick="this.parentElement.classList.remove('open')"></div>
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-upload"></i> Upload File</h3>
+            <button class="modal-close" onclick="document.getElementById('uploadModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" action="{% url 'dashboard:admin_media' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop a file here or click to browse</p>
+                    <input type="file" name="file" id="fileInput" required hidden>
+                    <span id="selectedFileName" class="selected-file"></span>
+                </div>
+                <div class="form-group">
+                    <label for="fileTitle">Title</label>
+                    <input type="text" id="fileTitle" name="title" placeholder="Optional - defaults to filename" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="fileDescription">Description (optional)</label>
+                    <textarea id="fileDescription" name="description" rows="3" placeholder="Enter description..." class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('uploadModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.media-page { display: flex; flex-direction: column; gap: 20px; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.page-title { font-size: 1.5rem; font-weight: 700; }
+.page-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+.search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; transition: border-color 0.15s; min-width: 220px;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.search-box i { color: var(--text-muted); font-size: 0.9rem; }
+.search-box input {
+    border: none; background: none; outline: none; color: var(--text);
+    font-size: 0.85rem; width: 100%; font-family: inherit;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+
+.btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+.media-item { padding: 0; overflow: hidden; }
+.media-preview {
+    height: 150px; background: var(--surface-hover); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}
+.media-preview img { width: 100%; height: 100%; object-fit: cover; }
+.file-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted);
+}
+.file-icon i { font-size: 2rem; }
+.file-ext { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+
+.media-info { padding: 12px 14px 0; display: flex; flex-direction: column; }
+.media-title { font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+.media-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px 12px;
+}
+.file-type-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 10px; background: var(--surface-hover);
+    font-size: 0.7rem; font-weight: 500; color: var(--text-secondary);
+}
+
+.btn-icon {
+    width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; border: none; cursor: pointer; font-size: 0.8rem; transition: all 0.12s;
+    color: var(--text-secondary); background: transparent;
+}
+.btn-delete:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+
+.empty-state { text-align: center; padding: 48px; color: var(--text-muted); font-size: 0.9rem; grid-column: 1 / -1; }
+
+/* Modal */
+.modal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; }
+.modal.open { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: var(--backdrop); }
+.modal-content {
+    position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+    margin: 20px;
+}
+.modal-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.modal-header h3 { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.modal-header h3 i { color: var(--accent); }
+.modal-close {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: var(--surface-hover); color: var(--text-secondary); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+}
+.modal-close:hover { background: var(--danger); color: #fff; }
+.modal-body { display: flex; flex-direction: column; gap: 16px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+.upload-area {
+    border: 2px dashed var(--border); border-radius: 12px; padding: 32px;
+    text-align: center; cursor: pointer; transition: all 0.15s; color: var(--text-muted);
+}
+.upload-area:hover { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.03); }
+.upload-area i { font-size: 2rem; display: block; margin-bottom: 8px; }
+.upload-area p { font-size: 0.85rem; }
+.selected-file { display: block; margin-top: 8px; font-size: 0.8rem; color: var(--accent); font-weight: 500; }
+
+.form-group { }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+.form-control {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 0.88rem;
+    font-family: inherit; transition: border-color 0.15s; outline: none;
+}
+.form-control:focus { border-color: var(--accent); }
+textarea.form-control { resize: vertical; min-height: 60px; }
+</style>
+
+<script>
+(function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameSpan = document.getElementById('selectedFileName');
+
+    if (uploadArea && fileInput) {
+        uploadArea.addEventListener('click', function() { fileInput.click(); });
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault(); this.style.borderColor = 'var(--accent)';
+        });
+        uploadArea.addEventListener('dragleave', function() {
+            this.style.borderColor = 'var(--border)';
+        });
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault(); this.style.borderColor = 'var(--border)';
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                fileNameSpan.textContent = fileInput.files[0].name;
+            }
+        });
+        fileInput.addEventListener('change', function() {
+            if (this.files.length) fileNameSpan.textContent = this.files[0].name;
+        });
+    }
+})();
+
+function filterMedia() {
+    const q = document.getElementById('mediaSearch').value.toLowerCase();
+    document.querySelectorAll('.media-item').forEach(el => {
+        el.style.display = el.dataset.title.includes(q) ? '' : 'none';
+    });
+}
+</script>
+
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Academy — Learn artificial intelligence, machine learning, and data science from industry experts.">
+    <meta name="keywords" content="AI, machine learning, deep learning, data science, courses, academy">
+    <meta property="og:title" content="{% block og_title %}AI Academy{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Master AI with expert-led courses and hands-on projects.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'images/og-default.jpg' %}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>{% block title %}AI Academy{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% if current_theme == 'dark' %}
+    <link rel="stylesheet" href="{% static 'css/dark-mode.css' %}">
+    {% endif %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if current_theme == 'dark' %}dark-mode{% endif %}">
+    {% include 'includes/header.html' %}
+    {% include 'includes/messages.html' %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'includes/footer.html' %}
+    {% include 'includes/scripts.html' %}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

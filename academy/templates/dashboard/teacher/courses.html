@@ -1,0 +1,104 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}My Courses | AI Academy{% endblock %}
+{% block breadcrumb %}
+<nav class="dashboard-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'dashboard:home' %}"><i class="fas fa-home"></i></a>
+    <span> / </span>
+    <a href="{% url 'dashboard:teacher_dashboard' %}">Dashboard</a>
+    <span> / </span>
+    <span class="current">Courses</span>
+</nav>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with active_tab='teacher_courses' %}
+
+<div style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:700;">My Courses</h1>
+        <p style="color:var(--text-secondary);font-size:0.88rem;">{{ courses|length }} course{% if courses|length != 1 %}s{% endif %} total</p>
+    </div>
+    <div style="position:relative;">
+        <input type="text" id="courseSearch" placeholder="Search courses..." style="padding:9px 14px 9px 36px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.85rem;width:240px;font-family:inherit;">
+        <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.85rem;"></i>
+    </div>
+</div>
+
+{% if courses %}
+<div class="courses-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;">
+    {% for course in courses %}
+    <div class="course-card glass-card" style="padding:0;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;">
+        <div style="height:140px;background:{% cycle 'linear-gradient(135deg,#6366f1,#a855f7)' 'linear-gradient(135deg,#22c55e,#16a34a)' 'linear-gradient(135deg,#f59e0b,#d97706)' 'linear-gradient(135deg,#ef4444,#dc2626)' 'linear-gradient(135deg,#3b82f6,#2563eb)' 'linear-gradient(135deg,#ec4899,#db2777)' %};display:flex;align-items:center;justify-content:center;position:relative;">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+            {% endif %}
+            <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);padding:4px 10px;border-radius:6px;font-size:0.7rem;color:#fff;font-weight:600;display:flex;align-items:center;gap:4px;">
+                {% if course.status == 'published' %}
+                <i class="fas fa-globe"></i> Published
+                {% elif course.status == 'draft' %}
+                <i class="fas fa-pencil-alt"></i> Draft
+                {% else %}
+                <i class="fas fa-archive"></i> Archived
+                {% endif %}
+            </div>
+            <div style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);padding:4px 10px;border-radius:6px;font-size:0.7rem;color:#fff;font-weight:600;">
+                {{ course.category.name|default:"General" }}
+            </div>
+        </div>
+        <div style="padding:20px;">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px;line-height:1.3;">{{ course.title }}</h3>
+            <div style="display:flex;gap:16px;margin-bottom:16px;font-size:0.8rem;color:var(--text-secondary);">
+                <span><i class="fas fa-users" style="margin-right:4px;"></i>{{ course.student_count|default:"0" }} students</span>
+                <span><i class="fas fa-video" style="margin-right:4px;"></i>{{ course.lesson_count|default:"0" }} lessons</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="{% url 'courses:edit' course.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:6px;font-size:0.82rem;font-weight:600;background:var(--accent);color:#fff;text-decoration:none;flex:1;justify-content:center;">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'courses:detail' course.pk %}" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:6px;font-size:0.82rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <a href="{% url 'dashboard:teacher_lessons' %}?course={{ course.pk }}" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:6px;font-size:0.82rem;font-weight:600;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);text-decoration:none;">
+                    <i class="fas fa-video"></i> Lessons
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align:center;padding:64px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="fas fa-book-open" style="font-size:2rem;color:var(--accent);"></i>
+    </div>
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No Courses Yet</h3>
+    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:400px;margin:0 auto 20px;">You haven't created any courses yet. Start by creating a new course.</p>
+    <a href="{% url 'courses:create' %}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:0.9rem;text-decoration:none;">
+        <i class="fas fa-plus-circle"></i> Create Course
+    </a>
+</div>
+{% endif %}
+
+<script>
+(function() {
+    var search = document.getElementById('courseSearch');
+    if (!search) return;
+    search.addEventListener('keyup', function() {
+        var q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.course-card').forEach(function(card) {
+            var title = card.querySelector('h3').textContent.toLowerCase();
+            card.style.display = title.indexOf(q) === -1 ? 'none' : '';
+        });
+    });
+})();
+</script>
+
+<style>
+.course-card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,0.1); }
+@media (max-width:640px) {
+    .courses-grid { grid-template-columns:1fr !important; }
+}
+</style>
+{% endwith %}
+{% endblock %}
